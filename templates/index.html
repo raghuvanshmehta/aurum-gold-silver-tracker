@@ -1,0 +1,2738 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURUM — Swarna &amp; Rajat Tracker | Live Gold &amp; Silver Rates in India</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Three.js (Pinned UMD build for interactive 3D hero) -->
+    <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" defer></script>
+    <script src="{{ url_for('static', filename='js/aurum-hero-3d.js') }}" defer></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', 'sans-serif'],
+                    },
+                    colors: {
+                        surface: {
+                            base: '#08090B',
+                            raised: '#111317',
+                            elevated: '#181A1F',
+                            border: 'rgba(255, 255, 255, 0.08)',
+                            borderHover: 'rgba(214, 180, 106, 0.32)',
+                        },
+                        champagne: {
+                            DEFAULT: '#D6B46A',
+                            light: '#E8D29F',
+                            muted: '#9E854D',
+                            glow: 'rgba(214, 180, 106, 0.12)'
+                        },
+                        silver: {
+                            DEFAULT: '#C5CAD1',
+                            light: '#E2E5EA',
+                            muted: '#8E95A0'
+                        },
+                        content: {
+                            primary: '#F5F3EE',
+                            secondary: '#999BA3',
+                            tertiary: '#666872'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --aurum-bg: #08090B;
+            --aurum-surface: #111317;
+            --aurum-elevated: #181A1F;
+            --aurum-gold: #D6B46A;
+            --aurum-silver: #C5CAD1;
+            --aurum-text: #F5F3EE;
+            --aurum-muted: #999BA3;
+            --aurum-border: rgba(255, 255, 255, 0.08);
+        }
+        html {
+            scroll-padding-top: 5.5rem;
+        }
+        body {
+            background-color: var(--aurum-bg);
+            color: var(--aurum-text);
+            font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+            overflow-x: hidden;
+        }
+        .tabular-numbers {
+            font-variant-numeric: tabular-nums;
+        }
+        .glass-nav {
+            background: rgba(8, 9, 11, 0.65);
+            backdrop-filter: saturate(160%) blur(18px);
+            -webkit-backdrop-filter: saturate(160%) blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .glass-nav.nav-scrolled {
+            background: rgba(8, 9, 11, 0.9);
+            border-bottom-color: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.65);
+        }
+        .aurum-glass {
+            background: linear-gradient(180deg, rgba(24, 26, 31, 0.72) 0%, rgba(17, 19, 23, 0.88) 100%);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--aurum-border);
+        }
+        .aurum-rate-card {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, rgba(21, 23, 28, 0.84) 0%, rgba(12, 14, 18, 0.96) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+        }
+        .aurum-rate-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 1.5rem;
+            right: 1.5rem;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(214, 180, 106, 0.32), transparent);
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        .aurum-rate-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(214, 180, 106, 0.28);
+            box-shadow: 0 18px 36px -20px rgba(0, 0, 0, 0.8);
+        }
+        .aurum-rate-card-featured {
+            background: linear-gradient(180deg, rgba(27, 24, 19, 0.86) 0%, rgba(13, 14, 18, 0.98) 100%);
+            border: 1px solid rgba(214, 180, 106, 0.38);
+            box-shadow: 0 20px 40px -26px rgba(214, 180, 106, 0.16);
+        }
+        .aurum-rate-card-featured::before {
+            background: linear-gradient(90deg, transparent, rgba(232, 210, 159, 0.65), transparent);
+            opacity: 1;
+        }
+        .aurum-rate-card-featured:hover {
+            border-color: rgba(214, 180, 106, 0.6);
+        }
+        .aurum-rate-card-silver::before {
+            background: linear-gradient(90deg, transparent, rgba(197, 202, 209, 0.4), transparent);
+        }
+        .aurum-rate-card-silver:hover {
+            border-color: rgba(197, 202, 209, 0.34);
+        }
+        .aurum-rate-card-spot::before {
+            background: linear-gradient(90deg, transparent, rgba(197, 202, 209, 0.28), transparent);
+        }
+        .aurum-rate-card-spot:hover {
+            border-color: rgba(197, 202, 209, 0.26);
+        }
+        @keyframes aurumChangeIn {
+            from { opacity: 0; transform: translateY(3px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .aurum-change-anim {
+            animation: aurumChangeIn 0.35s ease-out both;
+        }
+        .aurum-eyebrow {
+            font-size: 0.6875rem;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        /* Cinematic hero entrance */
+        @keyframes aurumFadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .aurum-hero-enter {
+            animation: aurumFadeUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+        .aurum-hero-enter-delay-1 {
+            animation-delay: 0.08s;
+        }
+        .aurum-hero-enter-delay-2 {
+            animation-delay: 0.16s;
+        }
+        .aurum-hero-enter-delay-3 {
+            animation-delay: 0.24s;
+        }
+        /* Subtle scroll reveal for downstream sections */
+        .aurum-reveal {
+            opacity: 0;
+            transform: translateY(18px);
+            transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .aurum-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        /* CSS 3D Fallback when WebGL is unavailable */
+        .aurum-fallback-bar {
+            width: 44%;
+            height: 68%;
+            border-radius: 18px;
+            background: linear-gradient(145deg, #F3DFAC 0%, #D6B46A 38%, #9B7A34 78%, #4B3812 100%);
+            box-shadow: inset 1px 1px 2px rgba(255, 250, 230, 0.55), inset -8px -12px 24px rgba(0, 0, 0, 0.5), 0 28px 60px -12px rgba(214, 180, 106, 0.25);
+            border: 1px solid rgba(255, 240, 200, 0.3);
+            transform: perspective(700px) rotateY(-18deg) rotateX(8deg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            color: rgba(68, 48, 12, 0.85);
+            letter-spacing: 0.14em;
+        }
+        .aurum-fallback-coin {
+            position: absolute;
+            width: 28%;
+            height: 28%;
+            bottom: 14%;
+            right: 12%;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #F4F6F9 0%, #C5CAD1 48%, #686F7A 100%);
+            box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.7), inset -4px -6px 12px rgba(0, 0, 0, 0.45), 0 14px 30px rgba(0, 0, 0, 0.55);
+            border: 2px solid rgba(255, 255, 255, 0.35);
+            transform: perspective(600px) rotateY(-22deg) rotateX(12deg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: rgba(45, 50, 58, 0.85);
+            letter-spacing: 0.1em;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            html {
+                scroll-behavior: auto !important;
+            }
+            .aurum-hero-enter,
+            .aurum-hero-enter-delay-1,
+            .aurum-hero-enter-delay-2,
+            .aurum-hero-enter-delay-3 {
+                animation: none !important;
+                opacity: 1 !important;
+                transform: none !important;
+            }
+            .aurum-reveal {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+            .aurum-change-anim {
+                animation: none !important;
+            }
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #08090B;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #252830;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #363945;
+        }
+    </style>
+</head>
+<body class="selection:bg-amber-400/20 selection:text-amber-200 antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Refined Sticky Navigation Bar -->
+    <header id="mainNav" class="glass-nav sticky top-0 z-50 transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+
+            <!-- Brand & Wordmark -->
+            <div class="flex items-center gap-8">
+                <a href="#hero" class="flex items-center gap-2.5 group shrink-0">
+                    <span class="w-7 h-7 rounded-full bg-surface-raised border border-champagne/35 flex items-center justify-center group-hover:border-champagne/70 transition duration-300">
+                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-champagne-light to-champagne-muted"></span>
+                    </span>
+                    <span class="text-sm font-semibold tracking-[0.22em] uppercase text-content-primary">AURUM</span>
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav aria-label="Primary Navigation" class="hidden md:flex items-center gap-6 text-xs font-medium text-content-secondary">
+                    <a href="#hero" data-nav-link="hero" class="hover:text-content-primary transition duration-150 text-content-primary">Home</a>
+                    <a href="#domestic" data-nav-link="domestic" class="hover:text-content-primary transition duration-150">Live Rates</a>
+                    <a href="#trends" data-nav-link="trends" class="hover:text-content-primary transition duration-150">Market Trends</a>
+                    <a href="#calculator" data-nav-link="calculator" class="hover:text-content-primary transition duration-150">Calculator</a>
+                    <a href="#alerts" data-nav-link="alerts" class="hover:text-content-primary transition duration-150">Price Alerts</a>
+                </nav>
+            </div>
+
+            <!-- Market Status, Refresh & Mobile Menu Toggle -->
+            <div class="flex items-center gap-2.5 sm:gap-3">
+                <div class="hidden lg:flex items-center gap-2 text-xs text-content-secondary px-2.5 py-1 rounded-full bg-surface-raised/80 border border-surface-border">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    <span class="text-[11px] font-medium tracking-wide">Live Spot (INR)</span>
+                </div>
+
+                <div id="cacheStatusBadge" class="hidden sm:flex items-center text-[11px] text-content-secondary">
+                    <span id="cacheText" class="tabular-numbers">Connecting...</span>
+                </div>
+
+                <button id="refreshBtn" onclick="refreshRates()" aria-label="Refresh Market Rates" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-raised hover:bg-surface-elevated text-xs font-medium text-content-primary border border-surface-border hover:border-surface-borderHover transition active:scale-95 disabled:opacity-50">
+                    <svg id="refreshIcon" class="w-3.5 h-3.5 text-champagne transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span class="hidden sm:inline">Refresh</span>
+                </button>
+
+                <button id="mobileMenuBtn" type="button" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="mobileNavMenu" class="md:hidden inline-flex items-center justify-center w-8 h-8 rounded-lg bg-surface-raised border border-surface-border text-content-secondary hover:text-content-primary transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Navigation Drawer -->
+        <div id="mobileNavMenu" class="hidden md:hidden border-t border-surface-border bg-surface-base/95 backdrop-blur-xl">
+            <nav aria-label="Mobile Navigation" class="max-w-6xl mx-auto px-4 py-3 flex flex-col gap-1 text-xs font-medium text-content-secondary">
+                <a href="#hero" data-mobile-nav-link class="px-3 py-2 rounded-lg hover:bg-surface-raised hover:text-content-primary transition">Home</a>
+                <a href="#domestic" data-mobile-nav-link class="px-3 py-2 rounded-lg hover:bg-surface-raised hover:text-content-primary transition">Live Rates</a>
+                <a href="#trends" data-mobile-nav-link class="px-3 py-2 rounded-lg hover:bg-surface-raised hover:text-content-primary transition">Market Trends</a>
+                <a href="#calculator" data-mobile-nav-link class="px-3 py-2 rounded-lg hover:bg-surface-raised hover:text-content-primary transition">Calculator</a>
+                <a href="#alerts" data-mobile-nav-link class="px-3 py-2 rounded-lg hover:bg-surface-raised hover:text-content-primary transition">Price Alerts</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Notification Toast Container -->
+    <div id="toastContainer" aria-live="polite" class="fixed top-20 left-4 right-4 sm:left-auto z-50 flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none"></div>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-14 sm:pt-12 sm:pb-20 space-y-14 flex-1 w-full">
+
+        <!-- Cinematic Hero Section -->
+        <section id="hero" class="relative py-6 sm:py-10 lg:py-14">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                <!-- Editorial Copy -->
+                <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+                    <div class="aurum-hero-enter inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full aurum-glass text-[11px] text-champagne">
+                        <span class="aurum-eyebrow">Gold &amp; Silver Market Intelligence</span>
+                        <span class="text-content-tertiary">&bull;</span>
+                        <span id="lastUpdatedTime" class="text-content-secondary tabular-numbers tracking-normal normal-case font-normal">Updated: --</span>
+                    </div>
+
+                    <h1 class="aurum-hero-enter aurum-hero-enter-delay-1 text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight leading-[1.06] text-content-primary">
+                        The intelligence<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-champagne-light via-champagne to-silver">behind every gram.</span>
+                    </h1>
+
+                    <p class="aurum-hero-enter aurum-hero-enter-delay-2 text-sm sm:text-base lg:text-[17px] text-content-secondary leading-relaxed max-w-xl mx-auto lg:mx-0">
+                        Track precious metals, understand market movements and calculate jewellery costs with real-time Indian benchmark and international spot rates.
+                    </p>
+
+                    <div class="aurum-hero-enter aurum-hero-enter-delay-3 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 pt-1">
+                        <a href="#domestic" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-xl bg-champagne hover:bg-champagne-light text-surface-base text-xs sm:text-sm font-semibold tracking-tight transition active:scale-[0.98]">
+                            Explore Live Rates
+                        </a>
+                        <a href="#trends" class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-xl aurum-glass hover:border-surface-borderHover text-content-primary text-xs sm:text-sm font-medium tracking-tight transition active:scale-[0.98]">
+                            Explore Market Trends
+                        </a>
+                    </div>
+
+                    <div class="pt-3 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-[11px] text-content-tertiary">
+                        <span>IBJA Domestic Benchmarks</span>
+                        <span class="hidden sm:inline">&middot;</span>
+                        <a href="https://goldapi.dev/" target="_blank" rel="noopener noreferrer" class="hover:text-champagne transition">
+                            International Spot via <span class="text-content-secondary underline decoration-surface-borderHover underline-offset-2">goldapi.dev</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Interactive 3D Metallic Stage (with CSS Fallback) -->
+                <div class="lg:col-span-5 flex items-center justify-center">
+                    <div id="aurumHeroStage" class="relative w-full max-w-[300px] sm:max-w-[360px] lg:max-w-[430px] aspect-square mx-auto select-none">
+                        <!-- Subtle studio radial backdrop -->
+                        <div class="absolute inset-6 rounded-full bg-radial from-champagne/10 via-transparent to-transparent blur-2xl pointer-events-none" style="background: radial-gradient(circle, rgba(214,180,106,0.12) 0%, rgba(197,202,209,0.04) 45%, transparent 72%);"></div>
+
+                        <!-- CSS Fallback if WebGL / Three.js is unavailable -->
+                        <div id="aurumHeroFallback" class="absolute inset-0 flex items-center justify-center transition-opacity duration-700" aria-hidden="true">
+                            <div class="aurum-fallback-bar">
+                                <span class="text-[10px] font-semibold">AURUM</span>
+                                <span class="text-xl sm:text-2xl font-bold">AU</span>
+                                <span class="text-xs font-semibold">999.9</span>
+                            </div>
+                            <div class="aurum-fallback-coin">
+                                <span class="text-xs sm:text-sm font-bold">AG</span>
+                                <span class="text-[10px] font-semibold">999</span>
+                            </div>
+                        </div>
+
+                        <!-- Three.js WebGL Canvas -->
+                        <canvas id="aurumHeroCanvas" class="relative z-10 w-full h-full block opacity-0 transition-opacity duration-700" aria-hidden="true"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="py-20 text-center space-y-4">
+            <div class="inline-block w-8 h-8 rounded-full border-2 border-surface-border border-t-champagne animate-spin"></div>
+            <p class="text-xs text-content-secondary tracking-wider uppercase">Syncing precious metal benchmarks...</p>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="hidden max-w-md mx-auto p-7 rounded-2xl aurum-glass border border-rose-900/40 text-center space-y-3.5">
+            <div class="w-10 h-10 rounded-full bg-rose-950/60 text-rose-400 mx-auto flex items-center justify-center">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12" stroke-width="2"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16" stroke-width="2"></line>
+                </svg>
+            </div>
+            <h3 id="errorTitle" class="text-sm font-semibold text-content-primary">Market Data Unavailable</h3>
+            <p id="errorMessage" class="text-xs text-content-secondary leading-relaxed">Could not retrieve latest precious metal rates.</p>
+            <button onclick="fetchRates()" class="px-5 py-2 text-xs font-medium rounded-xl bg-surface-elevated hover:bg-surface-border text-content-primary border border-surface-border transition">
+                Retry Connection
+            </button>
+        </div>
+
+        <!-- Main Rates Dashboard Grid -->
+        <div id="ratesDashboard" class="hidden space-y-16">
+
+            <!-- Section A: Indian Domestic Benchmark Rates (IBJA) -->
+            <section id="domestic" class="space-y-8 aurum-reveal">
+                <!-- Editorial Section Header -->
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-surface-border">
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="aurum-eyebrow text-champagne">Indian Domestic Benchmark</span>
+                            <span id="domesticSessionBadge" class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-champagne/15 text-champagne border border-champagne/30">IBJA Benchmark</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-semibold text-content-primary tracking-tight">Domestic Bullion Rates</h2>
+                        <p class="text-xs sm:text-sm text-content-secondary max-w-2xl leading-relaxed">
+                            Official Indian bullion benchmark published by IBJA (<span class="text-content-primary">ibjarates.com</span>). Excludes 3% GST and showroom making charges.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 text-[11px] shrink-0">
+                        <span id="domesticStatusBadge" class="font-medium px-3 py-1.5 rounded-xl aurum-glass text-content-secondary tabular-numbers">
+                            Connecting IBJA...
+                        </span>
+                        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl aurum-glass text-content-secondary">
+                            <span id="domesticRetrievedTime" class="tabular-numbers">Source updated: --</span>
+                            <span id="domesticCacheText" class="text-content-tertiary tabular-numbers hidden sm:inline"></span>
+                        </div>
+                        <a href="https://api.dharun.dev/docs/bullion" target="_blank" rel="noopener noreferrer" class="text-content-secondary hover:text-champagne transition underline decoration-surface-borderHover underline-offset-2 px-1">
+                            via India API
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Domestic Gold Cards Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+
+                    <!-- Domestic 24K Card -->
+                    <article class="aurum-rate-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-6">
+                                <span class="text-xs font-semibold uppercase tracking-widest text-content-secondary">Gold 24K</span>
+                                <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-surface-elevated text-content-secondary border border-surface-border">999 Pure</span>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Gram</span>
+                                <div id="domestic_gold24k_1g" class="text-3xl sm:text-[2.125rem] font-semibold text-content-primary tabular-numbers tracking-tight leading-none">₹ --</div>
+                                <div id="domestic_gold24k_change" class="pt-1.5 min-h-[1.5rem]"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 mt-6 border-t border-surface-border/70 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 10 Grams</span>
+                                <span id="domestic_gold24k_10g" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 1 Tola <span class="text-[10px] text-content-tertiary">(11.66g)</span></span>
+                                <span id="domestic_gold24k_tola" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="pt-3 mt-1 border-t border-surface-border/40 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[10px] text-content-tertiary">
+                                <span class="domestic-card-meta" data-grade="24K">IBJA Benchmark</span>
+                                <span class="domestic-card-updated tabular-numbers">Updated: --</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-content-tertiary">
+                                <span>IBJA &middot; India API</span>
+                                <span>Excl. GST</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Domestic 22K Card (Featured) -->
+                    <article class="aurum-rate-card aurum-rate-card-featured rounded-2xl p-6 sm:p-7 flex flex-col justify-between relative sm:col-span-2 lg:col-span-1">
+                        <div class="absolute top-3 right-6">
+                            <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-champagne text-surface-base">
+                                Jewellery Standard
+                            </span>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-6 pr-28 sm:pr-0">
+                                <span class="text-xs font-semibold uppercase tracking-widest text-champagne">Gold 22K</span>
+                                <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-champagne/10 text-champagne border border-champagne/25">916 Fineness</span>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Gram</span>
+                                <div id="domestic_gold22k_1g" class="text-3xl sm:text-[2.125rem] font-semibold text-champagne tabular-numbers tracking-tight leading-none">₹ --</div>
+                                <div id="domestic_gold22k_change" class="pt-1.5 min-h-[1.5rem]"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 mt-6 border-t border-champagne/15 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 10 Grams</span>
+                                <span id="domestic_gold22k_10g" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 1 Tola <span class="text-[10px] text-content-tertiary">(11.66g)</span></span>
+                                <span id="domestic_gold22k_tola" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="pt-3 mt-1 border-t border-champagne/10 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[10px] text-content-tertiary">
+                                <span class="domestic-card-meta" data-grade="22K">IBJA Benchmark</span>
+                                <span class="domestic-card-updated tabular-numbers">Updated: --</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-content-tertiary">
+                                <span>IBJA &middot; India API</span>
+                                <span>Excl. GST</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Domestic 18K Card -->
+                    <article class="aurum-rate-card rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-6">
+                                <span class="text-xs font-semibold uppercase tracking-widest text-content-secondary">Gold 18K</span>
+                                <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-surface-elevated text-content-secondary border border-surface-border">750 Purity</span>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Gram</span>
+                                <div id="domestic_gold18k_1g" class="text-3xl sm:text-[2.125rem] font-semibold text-content-primary tabular-numbers tracking-tight leading-none">₹ --</div>
+                                <div id="domestic_gold18k_change" class="pt-1.5 min-h-[1.5rem]"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 mt-6 border-t border-surface-border/70 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 10 Grams</span>
+                                <span id="domestic_gold18k_10g" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 1 Tola <span class="text-[10px] text-content-tertiary">(11.66g)</span></span>
+                                <span id="domestic_gold18k_tola" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="pt-3 mt-1 border-t border-surface-border/40 flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-[10px] text-content-tertiary">
+                                <span class="domestic-card-meta" data-grade="18K">IBJA Benchmark</span>
+                                <span class="domestic-card-updated tabular-numbers">Updated: --</span>
+                            </div>
+                            <div class="flex items-center justify-between text-[10px] text-content-tertiary">
+                                <span>IBJA &middot; India API</span>
+                                <span>Excl. GST</span>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+
+                <!-- Domestic Silver 999 Card -->
+                <article class="aurum-rate-card aurum-rate-card-silver rounded-2xl p-6 sm:p-7">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="text-xs font-semibold uppercase tracking-widest text-silver">Silver 999</span>
+                            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-silver/10 text-silver border border-silver/20">Fine Silver &middot; IBJA</span>
+                        </div>
+                        <div id="domestic_silver_change" class="text-xs min-h-[1.35rem]"></div>
+                    </div>
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Gram</span>
+                            <div id="domestic_silver_1g" class="text-2xl sm:text-3xl font-semibold text-silver-light tabular-numbers tracking-tight leading-none">₹ --</div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 10 Grams</span>
+                            <div id="domestic_silver_10g" class="text-xl sm:text-2xl font-medium text-content-primary tabular-numbers leading-none">₹ --</div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Tola <span class="text-[10px] text-content-tertiary">(11.66g)</span></span>
+                            <div id="domestic_silver_tola" class="text-xl sm:text-2xl font-medium text-content-primary tabular-numbers leading-none">₹ --</div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Kilogram</span>
+                            <div id="domestic_silver_kg" class="text-xl sm:text-2xl font-semibold text-content-primary tabular-numbers leading-none">₹ --</div>
+                        </div>
+                    </div>
+                    <div class="pt-4 mt-6 border-t border-surface-border/60 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[10px] text-content-tertiary">
+                        <span class="domestic-card-meta" data-grade="SILVER">IBJA Benchmark</span>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <span class="domestic-card-updated tabular-numbers">Updated: --</span>
+                            <span>&middot;</span>
+                            <span>IBJA &middot; India API (Excl. GST)</span>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Section B: International Spot Rates (GoldAPI.dev) -->
+            <section id="spot" class="space-y-8 pt-6 aurum-reveal">
+                <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-5 pb-6 border-b border-surface-border">
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="aurum-eyebrow text-silver">International Wholesale Spot</span>
+                            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-surface-elevated text-silver border border-silver/20">Global Market (INR)</span>
+                            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-surface-raised text-content-tertiary border border-surface-border">Distinct from IBJA Domestic</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-semibold text-content-primary tracking-tight">International Spot Rates</h2>
+                        <p class="text-xs sm:text-sm text-content-secondary max-w-2xl leading-relaxed">
+                            Global wholesale bullion spot prices converted to INR via <span class="text-content-primary">GoldAPI.dev</span>. These are international market references and differ from domestic IBJA benchmarks and retail quotes.
+                        </p>
+                    </div>
+
+                    <div class="flex items-center gap-2.5 text-[11px] shrink-0">
+                        <span id="spotUpdatedTime" class="px-3 py-1.5 rounded-xl aurum-glass text-content-secondary tabular-numbers">Updated: --</span>
+                    </div>
+                </div>
+
+                <!-- International Gold Spot Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 lg:gap-6">
+
+                    <!-- Spot 24K Card -->
+                    <article class="aurum-rate-card aurum-rate-card-spot rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-6">
+                                <span class="text-xs font-semibold uppercase tracking-widest text-content-secondary">Spot 24K</span>
+                                <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-surface-elevated text-content-secondary border border-surface-border">99.9% Pure</span>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Gram</span>
+                                <div id="gold24k_1g" class="text-3xl sm:text-[2.125rem] font-semibold text-content-primary tabular-numbers tracking-tight leading-none">₹ --</div>
+                                <div id="gold24k_change" class="pt-1.5 min-h-[1.5rem]"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 mt-6 border-t border-surface-border/70 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 10 Grams</span>
+                                <span id="gold24k_10g" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 1 Tola <span class="text-[10px] text-content-tertiary">(11.66g)</span></span>
+                                <span id="gold24k_tola" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="pt-3 mt-1 border-t border-surface-border/40 flex items-center justify-between text-[10px] text-content-tertiary">
+                                <span>GoldAPI.dev &middot; Spot</span>
+                                <span class="spot-card-updated tabular-numbers">Updated: --</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Spot 22K Card -->
+                    <article class="aurum-rate-card aurum-rate-card-spot rounded-2xl p-6 sm:p-7 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-6">
+                                <span class="text-xs font-semibold uppercase tracking-widest text-champagne-light">Spot 22K</span>
+                                <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-champagne/10 text-champagne-light border border-champagne/25">91.6% Fineness</span>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Gram</span>
+                                <div id="gold22k_1g" class="text-3xl sm:text-[2.125rem] font-semibold text-champagne-light tabular-numbers tracking-tight leading-none">₹ --</div>
+                                <div id="gold22k_change" class="pt-1.5 min-h-[1.5rem]"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 mt-6 border-t border-surface-border/70 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 10 Grams</span>
+                                <span id="gold22k_10g" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 1 Tola <span class="text-[10px] text-content-tertiary">(11.66g)</span></span>
+                                <span id="gold22k_tola" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="pt-3 mt-1 border-t border-surface-border/40 flex items-center justify-between text-[10px] text-content-tertiary">
+                                <span>GoldAPI.dev &middot; Spot</span>
+                                <span class="spot-card-updated tabular-numbers">Updated: --</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Spot 18K Card -->
+                    <article class="aurum-rate-card aurum-rate-card-spot rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-6">
+                                <span class="text-xs font-semibold uppercase tracking-widest text-content-secondary">Spot 18K</span>
+                                <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-surface-elevated text-content-secondary border border-surface-border">75.0% Purity</span>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Gram</span>
+                                <div id="gold18k_1g" class="text-3xl sm:text-[2.125rem] font-semibold text-content-primary tabular-numbers tracking-tight leading-none">₹ --</div>
+                                <div id="gold18k_change" class="pt-1.5 min-h-[1.5rem]"></div>
+                            </div>
+                        </div>
+
+                        <div class="pt-5 mt-6 border-t border-surface-border/70 space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 10 Grams</span>
+                                <span id="gold18k_10g" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="flex items-center justify-between text-content-secondary">
+                                <span>Per 1 Tola <span class="text-[10px] text-content-tertiary">(11.66g)</span></span>
+                                <span id="gold18k_tola" class="text-content-primary font-medium tabular-numbers">₹ --</span>
+                            </div>
+                            <div class="pt-3 mt-1 border-t border-surface-border/40 flex items-center justify-between text-[10px] text-content-tertiary">
+                                <span>GoldAPI.dev &middot; Spot</span>
+                                <span class="spot-card-updated tabular-numbers">Updated: --</span>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+
+                <!-- International Silver Spot Card -->
+                <article class="aurum-rate-card aurum-rate-card-silver rounded-2xl p-6 sm:p-7">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-xs font-semibold uppercase tracking-widest text-silver">Spot Silver</span>
+                            <span class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-silver/10 text-silver border border-silver/20">Fine Silver &middot; 99.9%</span>
+                        </div>
+                        <div id="silver_change" class="text-xs min-h-[1.35rem]"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Gram</span>
+                            <div id="silver_1g" class="text-2xl sm:text-3xl font-semibold text-silver-light tabular-numbers tracking-tight leading-none">₹ --</div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 10 Grams</span>
+                            <div id="silver_10g" class="text-xl sm:text-2xl font-medium text-content-primary tabular-numbers leading-none">₹ --</div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Tola <span class="text-[10px] text-content-tertiary">(11.66g)</span></span>
+                            <div id="silver_tola" class="text-xl sm:text-2xl font-medium text-content-primary tabular-numbers leading-none">₹ --</div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <span class="text-[11px] uppercase tracking-wider text-content-tertiary">Per 1 Kilogram</span>
+                            <div id="silver_kg" class="text-xl sm:text-2xl font-semibold text-content-primary tabular-numbers leading-none">₹ --</div>
+                        </div>
+                    </div>
+                    <div class="pt-4 mt-6 border-t border-surface-border/60 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-[10px] text-content-tertiary">
+                        <span>GoldAPI.dev &middot; Wholesale Spot</span>
+                        <span class="spot-card-updated tabular-numbers">Updated: --</span>
+                    </div>
+                </article>
+            </section>
+
+            <!-- Market Trends & Historical Analytics -->
+            <section id="trends" class="aurum-glass rounded-2xl p-6 sm:p-8 lg:p-10 space-y-8 aurum-reveal">
+                <!-- Header Row -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-surface-border">
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="aurum-eyebrow text-champagne">Market Trends</span>
+                            <span id="trendsSourceBadge" class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-champagne/15 text-champagne border border-champagne/30 transition-colors duration-200">Indian Domestic (IBJA)</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-content-primary tracking-tight">Understand the movement.</h2>
+                        <p class="text-xs sm:text-sm text-content-secondary max-w-xl leading-relaxed">
+                            Explore precious metal prices across domestic benchmarks and international markets.
+                        </p>
+                    </div>
+
+                    <button type="button" id="trendsExportCsvBtn" onclick="exportTrendsCsv()" class="self-start md:self-auto inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-surface-raised/80 hover:bg-surface-elevated border border-surface-border hover:border-champagne/40 text-xs font-medium text-content-primary transition duration-200 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed w-full sm:w-auto">
+                        <svg class="w-3.5 h-3.5 text-champagne shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/>
+                        </svg>
+                        <span id="trendsExportCsvText">Export CSV</span>
+                    </button>
+                </div>
+
+                <!-- Refined Market Controls -->
+                <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+                    <!-- Source Selector -->
+                    <div class="inline-grid grid-cols-2 gap-1 p-1 bg-surface-base/95 rounded-xl border border-surface-border w-full sm:w-auto">
+                        <button type="button" id="trendsSourceDomestic" onclick="setTrendsSource('domestic')" class="px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200 bg-surface-elevated text-champagne border border-champagne/40 shadow-sm">
+                            Domestic Benchmark
+                        </button>
+                        <button type="button" id="trendsSourceSpot" onclick="setTrendsSource('spot')" class="px-4 py-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent">
+                            International Spot
+                        </button>
+                    </div>
+
+                    <!-- Metal, Purity, Range & Compare -->
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex items-center gap-1 bg-surface-base/95 p-1 rounded-xl border border-surface-border">
+                            <button type="button" id="trendsMetalGold" onclick="setTrendsMetal('gold')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-surface-elevated text-champagne border border-champagne/30 transition-all duration-200">Gold</button>
+                            <button type="button" id="trendsMetalSilver" onclick="setTrendsMetal('silver')" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent">Silver</button>
+                        </div>
+
+                        <div id="trendsPurityWrapper" class="flex items-center gap-1 bg-surface-base/95 p-1 rounded-xl border border-surface-border transition-all duration-200">
+                            <button type="button" id="trendsPurity24K" onclick="setTrendsPurity('24K')" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-champagne text-surface-base transition-all duration-200">24K</button>
+                            <button type="button" id="trendsPurity22K" onclick="setTrendsPurity('22K')" class="px-3 py-1.5 rounded-lg text-[11px] font-medium text-content-secondary hover:text-content-primary transition-all duration-200">22K</button>
+                            <button type="button" id="trendsPurity18K" onclick="setTrendsPurity('18K')" class="px-3 py-1.5 rounded-lg text-[11px] font-medium text-content-secondary hover:text-content-primary transition-all duration-200">18K</button>
+                        </div>
+
+                        <div class="flex items-center gap-1 bg-surface-base/95 p-1 rounded-xl border border-surface-border">
+                            <button type="button" id="trendsRange7d" onclick="setTrendsRange('7d')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent">7D</button>
+                            <button type="button" id="trendsRange30d" onclick="setTrendsRange('30d')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-surface-elevated text-champagne border border-champagne/30 transition-all duration-200">30D</button>
+                            <button type="button" id="trendsRange90d" onclick="setTrendsRange('90d')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent">90D</button>
+                            <button type="button" id="trendsRangeall" onclick="setTrendsRange('all')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent">All</button>
+                        </div>
+
+                        <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-base/95 border border-surface-border hover:border-surface-borderHover text-xs text-content-secondary hover:text-content-primary cursor-pointer select-none transition-all duration-200">
+                            <input type="checkbox" id="trendsCompareToggle" onchange="loadHistoricalChart()" class="rounded border-surface-border bg-surface-base text-champagne focus:ring-0">
+                            <span>Compare Benchmarks</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Optional Comparison Summary / Note -->
+                <div id="trendsComparisonBox" class="hidden p-4 sm:p-5 rounded-xl bg-surface-base/85 border border-surface-border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-content-primary font-medium">Benchmark Spread</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-champagne/10 text-champagne border border-champagne/25">Indian Domestic (IBJA)</span>
+                            <span class="text-content-tertiary">&minus;</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-silver/10 text-silver border border-silver/20">International Spot (GoldAPI.dev)</span>
+                        </div>
+                        <p id="trendsComparisonNote" class="text-[11px] text-content-tertiary leading-relaxed">
+                            IBJA Domestic and International Spot are different benchmarks and are not directly equivalent retail prices.
+                        </p>
+                    </div>
+                    <span id="trendsComparisonDiff" class="font-semibold text-champagne tabular-numbers text-sm sm:text-base shrink-0">--</span>
+                </div>
+
+                <!-- Dominant Chart Canvas Area -->
+                <div class="relative p-4 sm:p-6 lg:p-8 rounded-2xl bg-surface-base/80 border border-surface-border min-h-[360px] sm:min-h-[420px] flex items-center justify-center">
+                    <div id="chartWrapper" class="w-full h-[320px] sm:h-[380px] lg:h-[410px] hidden">
+                        <canvas id="historyChart"></canvas>
+                    </div>
+
+                    <!-- Subtle Loading Indicator -->
+                    <div id="trendsLoadingState" class="hidden absolute inset-0 rounded-2xl bg-surface-base/75 backdrop-blur-sm flex flex-col items-center justify-center gap-3 z-10">
+                        <div class="w-7 h-7 rounded-full border-2 border-surface-border border-t-champagne animate-spin"></div>
+                        <span class="text-[11px] text-content-secondary tracking-wider uppercase">Loading verified snapshots...</span>
+                    </div>
+
+                    <!-- Error State -->
+                    <div id="trendsErrorState" class="hidden w-full max-w-md mx-auto text-center p-6 space-y-3">
+                        <div class="w-10 h-10 rounded-full bg-rose-950/60 border border-rose-900/40 text-rose-400 mx-auto flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10" stroke-width="2"></circle>
+                                <line x1="12" y1="8" x2="12" y2="12" stroke-width="2"></line>
+                                <line x1="12" y1="16" x2="12.01" y2="16" stroke-width="2"></line>
+                            </svg>
+                        </div>
+                        <h4 class="text-sm font-medium text-content-primary">Unable to Load Trend History</h4>
+                        <p id="trendsErrorMessage" class="text-xs text-content-secondary leading-relaxed">
+                            Could not retrieve historical snapshots. Please try again.
+                        </p>
+                        <button type="button" onclick="loadHistoricalChart()" class="px-4 py-1.5 text-xs font-medium rounded-xl bg-surface-elevated hover:bg-surface-border text-content-primary border border-surface-border transition">
+                            Retry
+                        </button>
+                    </div>
+
+                    <!-- Insufficient Data Informational View -->
+                    <div id="chartInsufficientData" class="w-full max-w-md mx-auto text-center p-6 space-y-3">
+                        <div class="w-10 h-10 rounded-full bg-surface-elevated border border-surface-border text-champagne mx-auto flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                            </svg>
+                        </div>
+                        <h4 class="text-sm font-medium text-content-primary">Building Verified History</h4>
+                        <p id="chartEmptyMessage" class="text-xs text-content-secondary leading-relaxed">
+                            Real snapshots are stored upon each live fetch. At least 3 data points are required to plot the trend curve.
+                        </p>
+                        <div class="text-[11px] text-content-tertiary pt-1">
+                            Stored snapshots: <span id="chartStoredCount" class="font-semibold text-champagne tabular-numbers">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-3 border-t border-surface-border flex flex-wrap items-center justify-between gap-2 text-[11px] text-content-tertiary">
+                    <span id="trendsSessionMeta">Zero artificial data</span>
+                    <span>Verified SQLite Snapshots &middot; INR per gram</span>
+                </div>
+            </section>
+
+            <!-- Indian Jewellery Cost Calculator -->
+            <section id="calculator" class="aurum-glass rounded-2xl p-6 sm:p-8 lg:p-10 space-y-8 aurum-reveal">
+                <!-- Editorial Section Header -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-surface-border">
+                    <div class="space-y-2.5">
+                        <span class="aurum-eyebrow text-champagne">Jewellery Valuation</span>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-content-primary tracking-tight">Calculate the value of every gram.</h2>
+                        <p class="text-xs sm:text-sm text-content-secondary max-w-2xl leading-relaxed">
+                            Estimate precious metal costs with transparent pricing, making charges and applicable GST.
+                        </p>
+                    </div>
+                    <span id="calcSourceMeta" class="text-[11px] text-content-tertiary tabular-numbers px-3 py-1.5 rounded-xl bg-surface-base/80 border border-surface-border self-start md:self-auto shrink-0">--</span>
+                </div>
+
+                <!-- Two-Column Calculator Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+                    <!-- LEFT COLUMN: Input Controls -->
+                    <div class="lg:col-span-7 space-y-5">
+                        <!-- Metal & Price Source Row -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <!-- A. Metal Selector -->
+                            <div class="p-4 rounded-xl bg-surface-base/80 border border-surface-border space-y-2.5">
+                                <label class="block text-xs font-medium text-content-secondary">Select Metal</label>
+                                <div class="grid grid-cols-2 gap-1.5 p-1 bg-surface-raised rounded-xl border border-surface-border">
+                                    <button type="button" id="calcMetalGold" onclick="setCalcMetal('gold')" class="py-2 rounded-lg text-xs font-semibold transition-all duration-200 bg-surface-elevated text-champagne border border-champagne/35 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50">
+                                        Gold
+                                    </button>
+                                    <button type="button" id="calcMetalSilver" onclick="setCalcMetal('silver')" class="py-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-silver/50">
+                                        Silver
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- B. Benchmark Price Source Selector -->
+                            <div class="p-4 rounded-xl bg-surface-base/80 border border-surface-border space-y-2.5">
+                                <label class="block text-xs font-medium text-content-secondary">Price Source</label>
+                                <div class="grid grid-cols-2 gap-1.5 p-1 bg-surface-raised rounded-xl border border-surface-border">
+                                    <button type="button" id="calcSourceDomestic" onclick="setCalcSource('domestic')" class="py-2 px-2 rounded-lg text-xs font-semibold transition-all duration-200 bg-surface-elevated text-champagne border border-champagne/35 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50">
+                                        Domestic (IBJA)
+                                    </button>
+                                    <button type="button" id="calcSourceSpot" onclick="setCalcSource('spot')" class="py-2 px-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-silver/50">
+                                        Intl. Spot
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- C. Purity Selector (Gold) -->
+                        <div id="calcPurityWrapper" class="p-4 rounded-xl bg-surface-base/80 border border-surface-border space-y-2.5">
+                            <label class="block text-xs font-medium text-content-secondary">Gold Purity Grade</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" id="purityBtn24K" onclick="setCalcPurity('24K')" class="py-2.5 px-3 rounded-lg text-xs font-medium text-content-secondary bg-surface-raised border border-surface-border hover:border-surface-borderHover transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50">24K (99.9%)</button>
+                                <button type="button" id="purityBtn22K" onclick="setCalcPurity('22K')" class="py-2.5 px-3 rounded-lg text-xs font-semibold text-champagne bg-surface-elevated border border-champagne/40 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50">22K (91.6%)</button>
+                                <button type="button" id="purityBtn18K" onclick="setCalcPurity('18K')" class="py-2.5 px-3 rounded-lg text-xs font-medium text-content-secondary bg-surface-raised border border-surface-border hover:border-surface-borderHover transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50">18K (75%)</button>
+                            </div>
+                        </div>
+
+                        <!-- C2. Supported Silver Purity (shown when Silver selected) -->
+                        <div id="calcSilverPurityWrapper" class="hidden p-4 rounded-xl bg-surface-base/80 border border-surface-border flex items-center justify-between">
+                            <span class="text-xs font-medium text-content-secondary">Silver Purity</span>
+                            <span id="calcSilverPurityBadge" class="text-xs font-semibold text-silver px-3 py-1 rounded-lg bg-surface-elevated border border-silver/25">999 Fine Silver</span>
+                        </div>
+
+                        <!-- D. Weight & Quick Chips -->
+                        <div class="p-4 rounded-xl bg-surface-base/80 border border-surface-border space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label for="calcWeight" class="block text-xs font-medium text-content-secondary">Weight in Grams</label>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="setQuickWeight(1)" class="text-[11px] px-2.5 py-1 rounded-md bg-surface-raised text-content-secondary hover:text-content-primary border border-surface-border transition">1g</button>
+                                    <button type="button" onclick="setQuickWeight(8)" class="text-[11px] px-2.5 py-1 rounded-md bg-surface-raised text-content-secondary hover:text-content-primary border border-surface-border transition" title="1 Sovereign / Pavan">8g (Pavan)</button>
+                                    <button type="button" onclick="setQuickWeight(10)" class="text-[11px] px-2.5 py-1 rounded-md bg-surface-raised text-content-secondary hover:text-content-primary border border-surface-border transition">10g</button>
+                                    <button type="button" onclick="setQuickWeight(11.6638)" class="text-[11px] px-2.5 py-1 rounded-md bg-surface-raised text-content-secondary hover:text-content-primary border border-surface-border transition">1 Tola</button>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <input type="number" id="calcWeight" value="10" min="0.1" step="0.01" oninput="calculateJewelleryCost()" class="w-full bg-surface-raised border border-surface-border rounded-xl pl-4 pr-14 py-3 text-base font-medium text-content-primary focus:outline-none focus:border-champagne/60 transition tabular-numbers">
+                                <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-medium text-content-tertiary pointer-events-none">grams</span>
+                            </div>
+                        </div>
+
+                        <!-- E & F. Making Charge & GST -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-4 rounded-xl bg-surface-base/80 border border-surface-border space-y-2.5">
+                                <div class="flex items-center justify-between gap-2">
+                                    <label for="calcMakingCharge" class="block text-xs font-medium text-content-secondary">Making Charge</label>
+                                    <div class="flex items-center gap-1 bg-surface-raised p-0.5 rounded-lg border border-surface-border">
+                                        <button type="button" id="makingTypePercent" onclick="setMakingType('percent')" class="text-[10px] px-2 py-1 rounded-md font-semibold bg-champagne text-surface-base transition">Percentage (%)</button>
+                                        <button type="button" id="makingTypeFixed" onclick="setMakingType('fixed')" class="text-[10px] px-2 py-1 rounded-md font-normal text-content-secondary hover:text-content-primary transition">₹ / gram</button>
+                                    </div>
+                                </div>
+                                <input type="number" id="calcMakingCharge" value="10" min="0" step="0.5" oninput="calculateJewelleryCost()" class="w-full bg-surface-raised border border-surface-border rounded-xl px-4 py-2.5 text-sm font-medium text-content-primary focus:outline-none focus:border-champagne/60 transition tabular-numbers">
+                            </div>
+
+                            <div class="p-4 rounded-xl bg-surface-base/80 border border-surface-border space-y-2.5">
+                                <label for="calcGst" class="block text-xs font-medium text-content-secondary">GST Rate (%) <span class="text-content-tertiary">(Standard 3%)</span></label>
+                                <input type="number" id="calcGst" value="3.0" min="0" step="0.1" oninput="calculateJewelleryCost()" class="w-full bg-surface-raised border border-surface-border rounded-xl px-4 py-2.5 text-sm font-medium text-content-primary focus:outline-none focus:border-champagne/60 transition tabular-numbers">
+                            </div>
+                        </div>
+
+                        <!-- Validation / Source Error Banner (hidden by default) -->
+                        <div id="calcSourceError" role="alert" class="hidden p-3.5 rounded-xl bg-rose-950/40 border border-rose-900/50 text-rose-300 text-xs flex items-center gap-2.5">
+                            <svg class="w-4 h-4 shrink-0 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            <span id="calcSourceErrorText">Selected rate source is unavailable.</span>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Live Calculation Result -->
+                    <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+                        <div id="calcResultPanel" class="aurum-rate-card aurum-rate-card-featured rounded-2xl p-6 sm:p-7 space-y-6 transition-colors duration-300">
+                            <div class="flex items-start justify-between gap-3">
+                                <div class="space-y-1">
+                                    <span class="text-[10px] font-semibold uppercase tracking-widest text-content-tertiary">Estimated Showroom Value</span>
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <span id="summaryMetalLabel" class="text-sm font-semibold text-champagne">Gold</span>
+                                        <span class="text-content-tertiary">&middot;</span>
+                                        <span id="summaryPurityLabel" class="text-xs font-medium text-content-secondary">22K (91.6%)</span>
+                                    </div>
+                                </div>
+                                <span class="text-[10px] font-medium px-2.5 py-1 rounded-full bg-surface-base/80 text-content-secondary border border-surface-border">Incl. GST</span>
+                            </div>
+
+                            <!-- Prominent Grand Total -->
+                            <div class="py-4 border-y border-surface-border/70 space-y-1">
+                                <div id="summaryGrandTotal" class="text-3xl sm:text-4xl font-semibold text-champagne tabular-numbers tracking-tight leading-none transition-colors duration-200">₹ --</div>
+                                <p class="text-[11px] text-content-tertiary">Includes base metal value, making charges, and applicable GST</p>
+                            </div>
+
+                            <!-- Itemized Breakdown -->
+                            <div class="space-y-3 text-xs">
+                                <div class="flex justify-between items-center gap-2 text-content-secondary">
+                                    <span>Price Source</span>
+                                    <span id="summarySourceLabel" class="font-medium text-content-primary text-right">Indian Domestic (IBJA)</span>
+                                </div>
+                                <div class="flex justify-between items-center gap-2 text-content-secondary">
+                                    <span>Metal Rate</span>
+                                    <span class="font-medium text-content-primary tabular-numbers"><span id="summaryRatePerGram">₹ --</span>/g</span>
+                                </div>
+                                <div class="flex justify-between items-center gap-2 text-content-secondary">
+                                    <span>Entered Weight</span>
+                                    <span class="font-medium text-content-primary tabular-numbers"><span id="summaryWeight">--</span> g</span>
+                                </div>
+                                <div class="flex justify-between items-center gap-2 text-content-secondary">
+                                    <span>Base Metal Value</span>
+                                    <span id="summaryBasePrice" class="font-medium text-content-primary tabular-numbers">₹ --</span>
+                                </div>
+                                <div class="flex justify-between items-center gap-2 text-content-secondary">
+                                    <span>Making Charges (<span id="summaryMakingType">10%</span>)</span>
+                                    <span id="summaryMakingAmount" class="font-medium text-content-primary tabular-numbers">₹ --</span>
+                                </div>
+                                <div class="flex justify-between items-center gap-2 text-content-secondary pt-2.5 border-t border-surface-border/70">
+                                    <span>Subtotal</span>
+                                    <span id="summarySubtotal" class="font-medium text-content-primary tabular-numbers">₹ --</span>
+                                </div>
+                                <div class="flex justify-between items-center gap-2 text-content-secondary">
+                                    <span>GST (<span id="summaryGstPercent">3.0</span>%)</span>
+                                    <span id="summaryGstAmount" class="font-medium text-content-primary tabular-numbers">₹ --</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Clear Transparency & Disclaimer Note -->
+                        <div class="p-4 rounded-xl bg-surface-base/70 border border-surface-border space-y-1.5 text-[11px] text-content-tertiary leading-relaxed">
+                            <p class="text-content-secondary font-medium">Estimated value only. Actual jewellery prices may vary by jeweller, taxes, making charges and local market conditions.</p>
+                            <p>
+                                <strong>Disclaimer:</strong> This calculation is an estimate for consumer budgeting, not a guaranteed quotation from a jeweller. International Spot rates are global wholesale references, not retail showroom prices. Retail billing differs due to local association benchmarks, stone weight exclusions, wastage, and hallmarking charges; official hallmarking requires a BIS certification mark including a 6-digit HUID.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+            <!-- Price Alerts Section -->
+            <section id="alerts" class="aurum-glass rounded-2xl p-6 sm:p-8 lg:p-10 space-y-8 aurum-reveal">
+                <!-- Editorial Header -->
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-surface-border">
+                    <div class="space-y-2.5">
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <span class="aurum-eyebrow text-champagne">Price Alerts</span>
+                            <span class="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-champagne/15 text-champagne border border-champagne/30">Live Spot</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl lg:text-4xl font-semibold text-content-primary tracking-tight">Never miss your target price.</h2>
+                        <p class="text-xs sm:text-sm text-content-secondary max-w-2xl leading-relaxed">
+                            Set your preferred gold and silver price levels and let AURUM track the market for you.
+                        </p>
+                    </div>
+
+                    <!-- Browser Notification Controls -->
+                    <div class="flex items-center gap-3 self-start md:self-auto shrink-0">
+                        <button type="button" id="notifPermissionBtn" onclick="requestNotificationPermission()" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-base/90 hover:bg-surface-elevated text-xs font-medium text-content-primary border border-surface-border hover:border-champagne/40 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50 disabled:opacity-50 disabled:cursor-not-allowed">
+                            <svg class="w-3.5 h-3.5 text-champagne shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            <span id="notifPermissionText">Enable Notifications</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+                    <!-- Alert Creation Form (5 cols) -->
+                    <form id="createAlertForm" onsubmit="createAlert(event)" class="lg:col-span-5 p-5 sm:p-6 rounded-2xl bg-surface-base/85 border border-surface-border space-y-5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-xs font-semibold text-content-primary uppercase tracking-wider">New Price Alert</h3>
+                            <span class="text-[10px] text-content-tertiary">INR / gram</span>
+                        </div>
+
+                        <!-- Metal Selector -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-medium text-content-secondary">Select Metal</label>
+                            <div class="grid grid-cols-2 gap-1.5 p-1 bg-surface-raised rounded-xl border border-surface-border">
+                                <button type="button" id="alertMetalGold" onclick="setAlertMetal('gold')" class="py-2 rounded-lg text-xs font-semibold bg-surface-elevated text-champagne border border-champagne/35 shadow-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50">
+                                    Gold
+                                </button>
+                                <button type="button" id="alertMetalSilver" onclick="setAlertMetal('silver')" class="py-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary border border-transparent transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-silver/50">
+                                    Silver
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Purity (Gold only) -->
+                        <div id="alertPurityWrapper" class="space-y-2">
+                            <label class="block text-xs font-medium text-content-secondary">Gold Purity Grade</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" id="alertPurity24K" onclick="setAlertPurity('24K')" class="py-2 px-2 rounded-lg text-xs font-semibold text-champagne bg-surface-elevated border border-champagne/40 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50">24K</button>
+                                <button type="button" id="alertPurity22K" onclick="setAlertPurity('22K')" class="py-2 px-2 rounded-lg text-xs font-medium text-content-secondary bg-surface-raised border border-surface-border hover:border-surface-borderHover transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50">22K</button>
+                                <button type="button" id="alertPurity18K" onclick="setAlertPurity('18K')" class="py-2 px-2 rounded-lg text-xs font-medium text-content-secondary bg-surface-raised border border-surface-border hover:border-surface-borderHover transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50">18K</button>
+                            </div>
+                        </div>
+
+                        <!-- Condition -->
+                        <div class="space-y-2">
+                            <label class="block text-xs font-medium text-content-secondary">Alert Condition</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <button type="button" id="alertCondAbove" onclick="setAlertCondition('above')" class="py-2.5 px-2.5 rounded-xl text-xs font-semibold text-champagne bg-surface-elevated border border-champagne/40 transition-all duration-200 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50">
+                                    Price rises above &ge;
+                                </button>
+                                <button type="button" id="alertCondBelow" onclick="setAlertCondition('below')" class="py-2.5 px-2.5 rounded-xl text-xs font-medium text-content-secondary bg-surface-raised border border-surface-border hover:border-surface-borderHover transition-all duration-200 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50">
+                                    Price falls below &le;
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Target Price Input -->
+                        <div class="space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label for="alertTargetPrice" class="block text-xs font-medium text-content-secondary">Target Price (INR per gram)</label>
+                                <span class="text-[10px] text-content-tertiary">Unit: 1g</span>
+                            </div>
+                            <div class="relative">
+                                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-sm text-content-tertiary pointer-events-none">₹</span>
+                                <input type="number" id="alertTargetPrice" required min="1" step="0.01" placeholder="e.g. 7800" oninput="document.getElementById('alertFormError')?.classList.add('hidden')" class="w-full bg-surface-raised border border-surface-border rounded-xl pl-8 pr-16 py-2.5 text-sm font-medium text-content-primary focus:outline-none focus:border-champagne/60 transition tabular-numbers">
+                                <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] text-content-tertiary pointer-events-none">/ gram</span>
+                            </div>
+                            <p id="alertFormError" role="alert" class="hidden text-[11px] text-rose-400 pt-0.5"></p>
+                        </div>
+
+                        <button type="submit" id="alertSubmitBtn" class="w-full py-3 rounded-xl bg-champagne hover:bg-champagne-light text-surface-base text-xs font-semibold tracking-tight transition active:scale-[0.98] disabled:opacity-50 flex items-center justify-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/60">
+                            <span>Set Alert</span>
+                        </button>
+
+                        <div class="space-y-1 text-[11px] text-content-tertiary text-center leading-relaxed pt-1">
+                            <p>Keep AURUM open to receive browser notifications when your target price is reached.</p>
+                            <p>Evaluated only on fresh live spot fetches (not cached or stale data).</p>
+                        </div>
+                    </form>
+
+                    <!-- Alerts Display Lists (7 cols) -->
+                    <div class="lg:col-span-7 space-y-5">
+
+                        <!-- Active Alerts Section -->
+                        <div class="p-5 sm:p-6 rounded-2xl bg-surface-base/85 border border-surface-border space-y-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                                    <h3 class="text-xs font-semibold text-content-primary uppercase tracking-wider">Active Alerts</h3>
+                                </div>
+                                <span id="activeAlertsCount" class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-surface-raised text-content-secondary border border-surface-border tabular-numbers">0 Active</span>
+                            </div>
+
+                            <div id="activeAlertsList" class="space-y-2.5">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                        <!-- Triggered Alerts Section -->
+                        <div class="p-5 sm:p-6 rounded-2xl bg-surface-base/85 border border-surface-border space-y-4">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <span class="w-2 h-2 rounded-full bg-champagne"></span>
+                                    <h3 class="text-xs font-semibold text-content-primary uppercase tracking-wider">Triggered Alerts</h3>
+                                </div>
+                                <span id="triggeredAlertsCount" class="text-[10px] font-medium px-2.5 py-0.5 rounded-full bg-surface-raised text-content-secondary border border-surface-border tabular-numbers">0 Triggered</span>
+                            </div>
+
+                            <div id="triggeredAlertsList" class="space-y-2.5">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- Minimalist Footer -->
+    <footer class="border-t border-surface-border py-10 text-xs text-content-secondary bg-surface-base/80">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-5 text-center sm:text-left">
+            <div class="space-y-1">
+                <p class="text-content-primary font-semibold tracking-wide">AURUM &mdash; Swarna &amp; Rajat Tracker</p>
+                <p class="text-[11px] text-content-tertiary max-w-xl leading-relaxed">
+                    Indian domestic benchmarks via IBJA and international wholesale spot rates in INR. Consult registered local jewellers for certified hallmarked retail quotes.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center sm:justify-end gap-4 text-[11px]">
+                <a href="https://api.dharun.dev/docs/bullion" target="_blank" rel="noopener noreferrer" class="text-content-secondary hover:text-champagne transition underline decoration-surface-borderHover underline-offset-2">
+                    IBJA via India API
+                </a>
+                <span class="text-content-tertiary">&middot;</span>
+                <a href="https://goldapi.dev/" target="_blank" rel="noopener noreferrer" class="text-content-secondary hover:text-champagne transition underline decoration-surface-borderHover underline-offset-2">
+                    Spot via goldapi.dev
+                </a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Preserved Vanilla JavaScript Business Logic -->
+    <script>
+        // Global Application State
+        let currentRates = null;
+        let selectedCalcMetal = 'gold';
+        let selectedCalcPurity = '22K';
+        let makingType = 'percent';
+        let chartInstance = null;
+        let countdownTimer = null;
+        let secondsLeftInCache = 0;
+
+        const TOLA_GRAMS = 11.6638;
+
+        // Clean Indian Currency Formatter (₹)
+        function formatINR(val) {
+            if (val === null || val === undefined || isNaN(val)) return '₹ --';
+            return new Intl.NumberFormat('en-IN', {
+                style: 'currency',
+                currency: 'INR',
+                maximumFractionDigits: 2,
+                minimumFractionDigits: 2
+            }).format(val);
+        }
+
+        // Understated Toast Notification
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            const colorClass = type === 'error'
+                ? 'bg-rose-950/90 border-rose-800 text-rose-200'
+                : type === 'warning'
+                ? 'bg-[#1C1A14] border-champagne/40 text-[#E8D29F]'
+                : 'bg-surface-raised border-surface-border text-content-primary';
+
+            toast.className = `p-3 rounded-xl border text-xs shadow-xl flex items-center justify-between pointer-events-auto transition transform translate-y-2 opacity-0 duration-300 backdrop-blur-md ${colorClass}`;
+            const toastText = document.createElement('span');
+            toastText.textContent = message;
+            toast.appendChild(toastText);
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // Fetch Live Rates
+        async function fetchRates(force = false) {
+            const refreshBtn = document.getElementById('refreshBtn');
+            const refreshIcon = document.getElementById('refreshIcon');
+            
+            refreshBtn.disabled = true;
+            refreshIcon.classList.add('animate-spin');
+
+            try {
+                const url = force ? '/api/rates/refresh' : '/api/rates';
+                const method = force ? 'POST' : 'GET';
+                
+                const res = await fetch(url, { method });
+                const json = await res.json();
+
+                if (!res.ok || !json.success) {
+                    throw new Error(json.error || `Server responded with ${res.status}`);
+                }
+
+                currentRates = json.data;
+                renderDashboard(currentRates);
+                if (currentRates.domestic) {
+                    renderDomesticDashboard(currentRates.domestic);
+                } else {
+                    fetchDomesticRates(force);
+                }
+                loadHistoricalChart();
+
+                // Evaluate and dispatch alerts if newly triggered
+                if (currentRates.newly_triggered_alerts && currentRates.newly_triggered_alerts.length > 0) {
+                    currentRates.newly_triggered_alerts.forEach(a => {
+                        const metalLabel = a.metal.toUpperCase() === 'GOLD' ? `Gold ${a.purity}` : 'Silver';
+                        const condSym = a.condition === 'above' ? '≥' : '≤';
+                        const msg = `🔔 Alert Triggered: ${metalLabel} reached ${formatINR(a.triggered_price)}/g (Target: ${condSym} ${formatINR(a.target_price)})`;
+                        showToast(msg, 'warning');
+
+                        if ('Notification' in window && Notification.permission === 'granted') {
+                            try {
+                                new Notification('Gold & Silver Rate Alert', {
+                                    body: `${metalLabel} reached ${formatINR(a.triggered_price)}/g (Target: ${condSym} ${formatINR(a.target_price)}/g)`
+                                });
+                            } catch (e) {
+                                console.warn('Browser notification error:', e);
+                            }
+                        }
+                    });
+                    fetchAlerts();
+                }
+
+                if (force && currentRates.cache_info) {
+                    if (currentRates.cache_info.status === 'rate_limited_cached') {
+                        showToast(`Cache is fresh. Next live update in ${Math.round(currentRates.cache_info.seconds_remaining / 60)} min.`, 'warning');
+                    } else if (currentRates.cache_info.status === 'fresh_api_response') {
+                        showToast('Live market rates updated from goldapi.dev', 'info');
+                    }
+                }
+
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('errorState').classList.add('hidden');
+                document.getElementById('ratesDashboard').classList.remove('hidden');
+
+            } catch (err) {
+                console.error('Fetch error:', err);
+                document.getElementById('loadingState').classList.add('hidden');
+                if (!currentRates) {
+                    document.getElementById('ratesDashboard').classList.add('hidden');
+                    document.getElementById('errorState').classList.remove('hidden');
+                    document.getElementById('errorMessage').textContent = err.message;
+                } else {
+                    showToast(`Notice: ${err.message}`, 'error');
+                }
+            } finally {
+                refreshBtn.disabled = false;
+                refreshIcon.classList.remove('animate-spin');
+            }
+        }
+
+        function refreshRates() {
+            fetchRates(true);
+        }
+
+        // Render Daily Price Change Indicator
+        function renderDailyChange(containerId, change) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+
+            if (!change || !change.has_change) {
+                el.innerHTML = '<span class="text-[11px] text-content-tertiary">Daily change will appear once sufficient history is available.</span>';
+                return;
+            }
+
+            const diff = change.diff;
+            const pct = change.percent;
+            const absDiff = Math.abs(diff);
+            const absPct = Math.abs(pct);
+
+            if (diff > 0) {
+                el.innerHTML = `
+                    <div class="aurum-change-anim inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 tabular-numbers">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+                        </svg>
+                        <span>+₹${absDiff.toFixed(2)} (+${absPct.toFixed(2)}%)</span>
+                        <span class="text-[10px] text-content-tertiary font-normal ml-0.5">vs previous day</span>
+                    </div>
+                `;
+            } else if (diff < 0) {
+                el.innerHTML = `
+                    <div class="aurum-change-anim inline-flex items-center gap-1 text-xs font-semibold text-rose-400 tabular-numbers">
+                        <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/>
+                        </svg>
+                        <span>-₹${absDiff.toFixed(2)} (-${absPct.toFixed(2)}%)</span>
+                        <span class="text-[10px] text-content-tertiary font-normal ml-0.5">vs previous day</span>
+                    </div>
+                `;
+            } else {
+                el.innerHTML = `
+                    <div class="aurum-change-anim inline-flex items-center gap-1 text-xs font-medium text-content-secondary tabular-numbers">
+                        <span>₹0.00 (0.00%)</span>
+                        <span class="text-[10px] text-content-tertiary font-normal ml-0.5">vs previous day</span>
+                    </div>
+                `;
+            }
+        }
+
+        // Render Dashboard Data
+        function renderDashboard(data) {
+            const gold = data.gold || {};
+            const silver = data.silver || {};
+
+            // Gold Purity Cards
+            if (gold['24K']) {
+                document.getElementById('gold24k_1g').textContent = formatINR(gold['24K'].per_gram);
+                document.getElementById('gold24k_10g').textContent = formatINR(gold['24K'].per_10g);
+                document.getElementById('gold24k_tola').textContent = formatINR(gold['24K'].per_tola);
+            }
+
+            if (gold['22K']) {
+                document.getElementById('gold22k_1g').textContent = formatINR(gold['22K'].per_gram);
+                document.getElementById('gold22k_10g').textContent = formatINR(gold['22K'].per_10g);
+                document.getElementById('gold22k_tola').textContent = formatINR(gold['22K'].per_tola);
+            }
+
+            if (gold['18K']) {
+                document.getElementById('gold18k_1g').textContent = formatINR(gold['18K'].per_gram);
+                document.getElementById('gold18k_10g').textContent = formatINR(gold['18K'].per_10g);
+                document.getElementById('gold18k_tola').textContent = formatINR(gold['18K'].per_tola);
+            }
+
+            // Silver Card
+            if (silver.per_gram !== undefined) {
+                document.getElementById('silver_1g').textContent = formatINR(silver.per_gram);
+                document.getElementById('silver_10g').textContent = formatINR(silver.per_10g);
+                document.getElementById('silver_tola').textContent = formatINR(silver.per_tola);
+                document.getElementById('silver_kg').textContent = formatINR(silver.per_kg);
+            }
+
+            // Daily Changes
+            const daily = data.daily_change || {};
+            renderDailyChange('gold24k_change', (gold['24K'] && gold['24K'].daily_change) || daily['24K']);
+            renderDailyChange('gold22k_change', (gold['22K'] && gold['22K'].daily_change) || daily['22K']);
+            renderDailyChange('gold18k_change', (gold['18K'] && gold['18K'].daily_change) || daily['18K']);
+            renderDailyChange('silver_change', (silver && silver.daily_change) || daily['silver']);
+
+            // Timestamp Formatter
+            const ts = data.updated_at || data.fetched_at;
+            if (ts) {
+                let updatedLabel = `Updated: ${ts}`;
+                try {
+                    const d = new Date(ts);
+                    updatedLabel = `Updated: ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+                } catch (e) {}
+                document.getElementById('lastUpdatedTime').textContent = updatedLabel;
+                const spotTimeEl = document.getElementById('spotUpdatedTime');
+                if (spotTimeEl) spotTimeEl.textContent = updatedLabel;
+                document.querySelectorAll('.spot-card-updated').forEach((el) => {
+                    el.textContent = updatedLabel;
+                });
+            }
+
+            // Cache Countdown
+            if (data.cache_info) {
+                secondsLeftInCache = data.cache_info.seconds_remaining || 0;
+                startCountdown();
+            }
+
+            // Refresh Calculator
+            calculateJewelleryCost();
+        }
+
+        // ==================== DOMESTIC BENCHMARK LOGIC ====================
+        const DOMESTIC_POLL_INTERVAL_MS = 7200000; // Poll every 2 hours while page is open
+        let currentDomesticRates = null;
+        let domesticPollTimer = null;
+        let isFetchingDomestic = false;
+        let domesticCountdownTimer = null;
+        let domesticSecondsLeftInCache = 0;
+
+        function formatISTTime(isoString) {
+            if (!isoString || typeof isoString !== 'string') return 'Update time unavailable';
+            try {
+                const d = new Date(isoString);
+                if (isNaN(d.getTime())) return 'Update time unavailable';
+                return d.toLocaleTimeString('en-US', {
+                    timeZone: 'Asia/Kolkata',
+                    hour: 'numeric',
+                    minute: '2-digit',
+                    hour12: true
+                }) + ' IST';
+            } catch (e) {
+                return 'Update time unavailable';
+            }
+        }
+
+        async function fetchDomesticRates(force = false) {
+            if (isFetchingDomestic) return;
+            isFetchingDomestic = true;
+            try {
+                const url = force ? '/api/domestic/refresh' : '/api/domestic';
+                const method = force ? 'POST' : 'GET';
+                const res = await fetch(url, { method });
+                const json = await res.json().catch(() => ({}));
+
+                if (res.ok && json.success && json.data) {
+                    renderDomesticDashboard(json.data);
+                } else {
+                    handleDomesticError(json.error || `HTTP ${res.status}`);
+                }
+            } catch (err) {
+                console.warn('Domestic rates network notice:', err);
+                handleDomesticError(err.message);
+            } finally {
+                isFetchingDomestic = false;
+            }
+        }
+
+        function handleDomesticError(errorMsg) {
+            const statusBadge = document.getElementById('domesticStatusBadge');
+            const retrievedEl = document.getElementById('domesticRetrievedTime');
+            if (currentDomesticRates) {
+                if (statusBadge) {
+                    statusBadge.innerHTML = `<span class="text-amber-400 font-semibold">Stale (Offline)</span> • Date: ${escapeHtml(currentDomesticRates.date || '--')}`;
+                }
+            } else {
+                if (statusBadge) {
+                    statusBadge.innerHTML = '<span class="text-rose-400 font-semibold">IBJA Offline</span>';
+                }
+                if (retrievedEl) {
+                    retrievedEl.textContent = 'Update time unavailable';
+                }
+            }
+            calculateJewelleryCost();
+        }
+
+        function renderDomesticDashboard(domestic) {
+            if (!domestic || !domestic.gold) return;
+            currentDomesticRates = domestic;
+
+            const gold = domestic.gold || {};
+            const silver = domestic.silver || {};
+
+            const statusBadge = document.getElementById('domesticStatusBadge');
+            const sessionBadge = document.getElementById('domesticSessionBadge');
+            const retrievedEl = document.getElementById('domesticRetrievedTime');
+
+            if (sessionBadge) {
+                sessionBadge.textContent = `${domestic.session || 'IBJA'} Session • ${domestic.date || ''}`;
+            }
+
+            const istTime = formatISTTime(domestic.retrieved_at);
+            const cardUpdatedText = istTime !== 'Update time unavailable' ? `Updated: ${istTime}` : 'Update time unavailable';
+
+            document.querySelectorAll('.domestic-card-meta').forEach((el) => {
+                const grade = el.dataset.grade;
+                const gradeSession = grade === 'SILVER'
+                    ? (silver.session || domestic.session || '')
+                    : ((gold[grade] && gold[grade].session) || domestic.session || '');
+                const sessionLabel = gradeSession ? `${gradeSession} Session` : 'IBJA';
+                el.textContent = `${sessionLabel} · ${domestic.date || '--'}`;
+            });
+
+            document.querySelectorAll('.domestic-card-updated').forEach((el) => {
+                el.textContent = cardUpdatedText;
+            });
+
+            if (retrievedEl) {
+                retrievedEl.textContent = istTime !== 'Update time unavailable' ? `Source updated: ${istTime}` : 'Update time unavailable';
+            }
+
+            if (statusBadge) {
+                if (domestic.is_stale || domestic.status === 'stale') {
+                    statusBadge.innerHTML = `<span class="text-amber-400 font-semibold">Stale / Closed</span> • Date: ${escapeHtml(domestic.date || '--')}`;
+                } else if (domestic.is_current_calendar_day) {
+                    statusBadge.innerHTML = `<span class="text-emerald-400 font-semibold">Today's Benchmark</span> • ${escapeHtml(domestic.date || '')}`;
+                } else {
+                    statusBadge.innerHTML = `<span class="text-champagne font-semibold">Published: ${escapeHtml(domestic.date || '')}</span>`;
+                }
+            }
+
+            // Independent domestic cache countdown
+            if (domestic.cache_info && domestic.cache_info.seconds_remaining != null) {
+                startDomesticCountdown(domestic.cache_info.seconds_remaining);
+            }
+
+            // Gold 24K
+            if (gold['24K']) {
+                document.getElementById('domestic_gold24k_1g').textContent = formatINR(gold['24K'].per_gram);
+                document.getElementById('domestic_gold24k_10g').textContent = formatINR(gold['24K'].per_10g);
+                document.getElementById('domestic_gold24k_tola').textContent = formatINR(gold['24K'].per_tola);
+                renderDomesticChange('domestic_gold24k_change', gold['24K'].change, gold['24K'].previous_date, '10g');
+            }
+
+            // Gold 22K
+            if (gold['22K']) {
+                document.getElementById('domestic_gold22k_1g').textContent = formatINR(gold['22K'].per_gram);
+                document.getElementById('domestic_gold22k_10g').textContent = formatINR(gold['22K'].per_10g);
+                document.getElementById('domestic_gold22k_tola').textContent = formatINR(gold['22K'].per_tola);
+                renderDomesticChange('domestic_gold22k_change', gold['22K'].change, gold['22K'].previous_date, '10g');
+            }
+
+            // Gold 18K
+            if (gold['18K']) {
+                document.getElementById('domestic_gold18k_1g').textContent = formatINR(gold['18K'].per_gram);
+                document.getElementById('domestic_gold18k_10g').textContent = formatINR(gold['18K'].per_10g);
+                document.getElementById('domestic_gold18k_tola').textContent = formatINR(gold['18K'].per_tola);
+                renderDomesticChange('domestic_gold18k_change', gold['18K'].change, gold['18K'].previous_date, '10g');
+            }
+
+            // Silver 999
+            if (silver.per_gram !== undefined) {
+                document.getElementById('domestic_silver_1g').textContent = formatINR(silver.per_gram);
+                document.getElementById('domestic_silver_10g').textContent = formatINR(silver.per_10g);
+                document.getElementById('domestic_silver_tola').textContent = formatINR(silver.per_tola);
+                document.getElementById('domestic_silver_kg').textContent = formatINR(silver.per_kg);
+                renderDomesticChange('domestic_silver_change', silver.change, silver.previous_date, '1kg');
+            }
+
+            calculateJewelleryCost();
+            if (typeof selectedTrendsSource !== 'undefined' && selectedTrendsSource === 'domestic') {
+                loadHistoricalChart();
+            }
+        }
+
+        function renderDomesticChange(containerId, change, prevDate, unit) {
+            const el = document.getElementById(containerId);
+            if (!el) return;
+            if (change === undefined || change === null) {
+                el.innerHTML = '<span class="text-[11px] text-content-tertiary">Session benchmark rate</span>';
+                return;
+            }
+            const absChange = Math.abs(change);
+            const prevStr = prevDate ? ` vs ${escapeHtml(prevDate)}` : '';
+            if (change > 0) {
+                el.innerHTML = `
+                    <div class="aurum-change-anim inline-flex items-center gap-1 text-xs font-semibold text-emerald-400 tabular-numbers">
+                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"/></svg>
+                        <span>+₹${absChange.toLocaleString('en-IN')}/${unit}</span>
+                        <span class="text-[10px] text-content-tertiary font-normal ml-0.5">${prevStr}</span>
+                    </div>
+                `;
+            } else if (change < 0) {
+                el.innerHTML = `
+                    <div class="aurum-change-anim inline-flex items-center gap-1 text-xs font-semibold text-rose-400 tabular-numbers">
+                        <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"/></svg>
+                        <span>-₹${absChange.toLocaleString('en-IN')}/${unit}</span>
+                        <span class="text-[10px] text-content-tertiary font-normal ml-0.5">${prevStr}</span>
+                    </div>
+                `;
+            } else {
+                el.innerHTML = `
+                    <div class="aurum-change-anim inline-flex items-center gap-1 text-xs font-medium text-content-secondary tabular-numbers">
+                        <span>₹0/${unit}</span>
+                        <span class="text-[10px] text-content-tertiary font-normal ml-0.5">${prevStr}</span>
+                    </div>
+                `;
+            }
+        }
+
+        // Cache Countdown
+        function startCountdown() {
+            clearInterval(countdownTimer);
+            updateCountdownText();
+            countdownTimer = setInterval(() => {
+                if (secondsLeftInCache > 0) {
+                    secondsLeftInCache--;
+                    updateCountdownText();
+                } else {
+                    clearInterval(countdownTimer);
+                    document.getElementById('cacheText').textContent = 'Ready for update';
+                }
+            }, 1000);
+        }
+
+        function updateCountdownText() {
+            const m = Math.floor(secondsLeftInCache / 60);
+            const s = secondsLeftInCache % 60;
+            const padS = s < 10 ? `0${s}` : s;
+            document.getElementById('cacheText').textContent = `Cached (${m}:${padS})`;
+        }
+
+        // Independent Domestic Cache Countdown
+        function startDomesticCountdown(seconds) {
+            if (domesticCountdownTimer) clearInterval(domesticCountdownTimer);
+            domesticSecondsLeftInCache = seconds || 0;
+            updateDomesticCountdownText();
+            domesticCountdownTimer = setInterval(() => {
+                if (domesticSecondsLeftInCache > 0) {
+                    domesticSecondsLeftInCache--;
+                    updateDomesticCountdownText();
+                } else {
+                    clearInterval(domesticCountdownTimer);
+                    const el = document.getElementById('domesticCacheText');
+                    if (el) el.textContent = 'Ready for update';
+                }
+            }, 1000);
+        }
+
+        function updateDomesticCountdownText() {
+            const el = document.getElementById('domesticCacheText');
+            if (!el) return;
+            const h = Math.floor(domesticSecondsLeftInCache / 3600);
+            const m = Math.floor((domesticSecondsLeftInCache % 3600) / 60);
+            const s = domesticSecondsLeftInCache % 60;
+            const padS = s < 10 ? `0${s}` : s;
+            if (h > 0) {
+                el.textContent = `Cached (${h}h ${m}m)`;
+            } else {
+                el.textContent = `Cached (${m}:${padS})`;
+            }
+        }
+
+        function startDomesticPolling() {
+            if (domesticPollTimer) clearInterval(domesticPollTimer);
+            domesticPollTimer = setInterval(() => {
+                fetchDomesticRates(false); // Unforced: respects 2-hour backend cache
+            }, DOMESTIC_POLL_INTERVAL_MS);
+        }
+
+        // Calculator Controls
+        let selectedCalcSource = 'domestic'; // 'domestic' (default) or 'spot'
+
+        function setCalcSource(source) {
+            selectedCalcSource = source;
+            const domBtn = document.getElementById('calcSourceDomestic');
+            const spotBtn = document.getElementById('calcSourceSpot');
+
+            if (source === 'domestic') {
+                domBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold transition-all duration-200 bg-surface-elevated text-champagne border border-champagne/35 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+                spotBtn.className = 'py-2 px-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-silver/50';
+            } else {
+                spotBtn.className = 'py-2 px-2 rounded-lg text-xs font-semibold transition-all duration-200 bg-surface-elevated text-silver border border-silver/35 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-silver/50';
+                domBtn.className = 'py-2 px-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+            }
+            calculateJewelleryCost();
+        }
+
+        function setCalcMetal(metal) {
+            selectedCalcMetal = metal;
+            const goldBtn = document.getElementById('calcMetalGold');
+            const silverBtn = document.getElementById('calcMetalSilver');
+            const purityWrapper = document.getElementById('calcPurityWrapper');
+            const silverPurityWrapper = document.getElementById('calcSilverPurityWrapper');
+            const resultPanel = document.getElementById('calcResultPanel');
+            const grandTotalEl = document.getElementById('summaryGrandTotal');
+            const metalLabelEl = document.getElementById('summaryMetalLabel');
+
+            if (metal === 'gold') {
+                goldBtn.className = 'py-2 rounded-lg text-xs font-semibold transition-all duration-200 bg-surface-elevated text-champagne border border-champagne/35 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+                silverBtn.className = 'py-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-silver/50';
+                purityWrapper.classList.remove('hidden');
+                if (silverPurityWrapper) silverPurityWrapper.classList.add('hidden');
+                if (resultPanel) resultPanel.className = 'aurum-rate-card aurum-rate-card-featured rounded-2xl p-6 sm:p-7 space-y-6 transition-colors duration-300';
+                if (grandTotalEl) grandTotalEl.className = 'text-3xl sm:text-4xl font-semibold text-champagne tabular-numbers tracking-tight leading-none transition-colors duration-200';
+                if (metalLabelEl) metalLabelEl.className = 'text-sm font-semibold text-champagne';
+            } else {
+                silverBtn.className = 'py-2 rounded-lg text-xs font-semibold transition-all duration-200 bg-surface-elevated text-silver border border-silver/35 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-silver/50';
+                goldBtn.className = 'py-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+                purityWrapper.classList.add('hidden');
+                if (silverPurityWrapper) silverPurityWrapper.classList.remove('hidden');
+                if (resultPanel) resultPanel.className = 'aurum-rate-card aurum-rate-card-silver rounded-2xl p-6 sm:p-7 space-y-6 transition-colors duration-300';
+                if (grandTotalEl) grandTotalEl.className = 'text-3xl sm:text-4xl font-semibold text-silver-light tabular-numbers tracking-tight leading-none transition-colors duration-200';
+                if (metalLabelEl) metalLabelEl.className = 'text-sm font-semibold text-silver';
+            }
+            calculateJewelleryCost();
+        }
+
+        function setCalcPurity(purity) {
+            selectedCalcPurity = purity;
+            ['24K', '22K', '18K'].forEach(p => {
+                const btn = document.getElementById(`purityBtn${p}`);
+                if (p === purity) {
+                    btn.className = 'py-2.5 px-3 rounded-lg text-xs font-semibold text-champagne bg-surface-elevated border border-champagne/40 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+                } else {
+                    btn.className = 'py-2.5 px-3 rounded-lg text-xs font-medium text-content-secondary bg-surface-raised border border-surface-border hover:border-surface-borderHover transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+                }
+            });
+            calculateJewelleryCost();
+        }
+
+        function setQuickWeight(w) {
+            document.getElementById('calcWeight').value = w;
+            calculateJewelleryCost();
+        }
+
+        function setMakingType(type) {
+            makingType = type;
+            const btnPercent = document.getElementById('makingTypePercent');
+            const btnFixed = document.getElementById('makingTypeFixed');
+
+            if (type === 'percent') {
+                btnPercent.className = 'text-[10px] px-2 py-1 rounded-md font-semibold bg-champagne text-surface-base transition';
+                btnFixed.className = 'text-[10px] px-2 py-1 rounded-md font-normal text-content-secondary hover:text-content-primary transition';
+                document.getElementById('calcMakingCharge').value = 10;
+            } else {
+                btnFixed.className = 'text-[10px] px-2 py-1 rounded-md font-semibold bg-champagne text-surface-base transition';
+                btnPercent.className = 'text-[10px] px-2 py-1 rounded-md font-normal text-content-secondary hover:text-content-primary transition';
+                document.getElementById('calcMakingCharge').value = 500;
+            }
+            calculateJewelleryCost();
+        }
+
+        function parseStrictNumber(raw) {
+            if (raw === null || raw === undefined) return NaN;
+            const str = String(raw).trim();
+            if (!/^[+-]?(\d+(\.\d+)?|\.\d+)$/.test(str)) return NaN;
+            const num = Number(str);
+            if (!Number.isFinite(num)) return NaN;
+            return num === 0 ? 0 : num;
+        }
+
+        function resetCalculatorSummary(rateText) {
+            document.getElementById('summaryRatePerGram').textContent = rateText;
+            document.getElementById('summaryWeight').textContent = '--';
+            document.getElementById('summaryMakingType').textContent = '--';
+            document.getElementById('summaryGstPercent').textContent = '--';
+            document.getElementById('summaryBasePrice').textContent = '₹ --';
+            document.getElementById('summaryMakingAmount').textContent = '₹ --';
+            document.getElementById('summarySubtotal').textContent = '₹ --';
+            document.getElementById('summaryGstAmount').textContent = '₹ --';
+            document.getElementById('summaryGrandTotal').textContent = '₹ --';
+        }
+
+        // Live Cost Calculation Logic
+        function calculateJewelleryCost() {
+            const errBanner = document.getElementById('calcSourceError');
+            const errText = document.getElementById('calcSourceErrorText');
+            const metaEl = document.getElementById('calcSourceMeta');
+            const sourceLabelEl = document.getElementById('summarySourceLabel');
+            const metalLabelEl = document.getElementById('summaryMetalLabel');
+            const purityLabelEl = document.getElementById('summaryPurityLabel');
+            const silverBadgeEl = document.getElementById('calcSilverPurityBadge');
+
+            if (metalLabelEl) {
+                metalLabelEl.textContent = selectedCalcMetal === 'gold' ? 'Gold' : 'Silver';
+            }
+            if (purityLabelEl) {
+                if (selectedCalcMetal === 'gold') {
+                    const purityMap = { '24K': '24K (99.9%)', '22K': '22K (91.6%)', '18K': '18K (75%)' };
+                    purityLabelEl.textContent = purityMap[selectedCalcPurity] || selectedCalcPurity;
+                } else {
+                    purityLabelEl.textContent = selectedCalcSource === 'domestic' ? '999 Fine Silver' : 'Fine Silver (99.9%)';
+                }
+            }
+            if (silverBadgeEl) {
+                silverBadgeEl.textContent = selectedCalcSource === 'domestic' ? '999 Fine Silver' : 'Fine Silver (99.9% Spot)';
+            }
+
+            let ratePerGram = null;
+            let sourceMeta = '';
+            let errorMsg = null;
+
+            if (selectedCalcSource === 'domestic') {
+                if (sourceLabelEl) sourceLabelEl.textContent = 'Indian Domestic (IBJA)';
+                if (!currentDomesticRates || !currentDomesticRates.gold) {
+                    errorMsg = 'Domestic benchmark rates unavailable';
+                } else {
+                    if (selectedCalcMetal === 'gold') {
+                        const goldObj = currentDomesticRates.gold || {};
+                        const grade = goldObj[selectedCalcPurity];
+                        if (grade && Number.isFinite(grade.per_gram) && grade.per_gram > 0) {
+                            ratePerGram = grade.per_gram;
+                        } else {
+                            errorMsg = `Domestic ${selectedCalcPurity} rate unavailable`;
+                        }
+                    } else {
+                        const sil = currentDomesticRates.silver;
+                        if (sil && Number.isFinite(sil.per_gram) && sil.per_gram > 0) {
+                            ratePerGram = sil.per_gram;
+                        } else {
+                            errorMsg = 'Domestic 999 silver rate unavailable';
+                        }
+                    }
+                    const sessionStr = currentDomesticRates.session ? `${currentDomesticRates.session} Session` : 'IBJA';
+                    const dateStr = currentDomesticRates.date || '';
+                    sourceMeta = `IBJA ${sessionStr} • ${dateStr}`;
+                }
+            } else {
+                // International Spot
+                if (sourceLabelEl) sourceLabelEl.textContent = 'International Spot (GoldAPI)';
+                if (!currentRates || !currentRates.gold) {
+                    errorMsg = 'International spot rates unavailable';
+                } else {
+                    if (selectedCalcMetal === 'gold') {
+                        const goldObj = currentRates.gold || {};
+                        const grade = goldObj[selectedCalcPurity];
+                        if (grade && Number.isFinite(grade.per_gram) && grade.per_gram > 0) {
+                            ratePerGram = grade.per_gram;
+                        } else {
+                            errorMsg = `Spot ${selectedCalcPurity} rate unavailable`;
+                        }
+                    } else {
+                        const sil = currentRates.silver;
+                        if (sil && Number.isFinite(sil.per_gram) && sil.per_gram > 0) {
+                            ratePerGram = sil.per_gram;
+                        } else {
+                            errorMsg = 'Spot silver rate unavailable';
+                        }
+                    }
+                    const ts = currentRates.updated_at || currentRates.fetched_at;
+                    if (ts) {
+                        try {
+                            const d = new Date(ts);
+                            sourceMeta = `Spot: ${d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+                        } catch (e) {
+                            sourceMeta = `Spot: ${ts}`;
+                        }
+                    } else {
+                        sourceMeta = 'International Spot';
+                    }
+                }
+            }
+
+            if (metaEl) {
+                metaEl.textContent = errorMsg ? 'Unavailable' : sourceMeta;
+            }
+
+            if (errorMsg || ratePerGram === null || !Number.isFinite(ratePerGram) || ratePerGram <= 0) {
+                if (errBanner) {
+                    errBanner.classList.remove('hidden');
+                    if (errText) errText.textContent = errorMsg || 'Selected rate source is unavailable.';
+                }
+                resetCalculatorSummary('Unavailable');
+                return;
+            }
+
+            // Valid rate available, now validate inputs
+            const weightInput = document.getElementById('calcWeight');
+            const makingInput = document.getElementById('calcMakingCharge');
+            const gstInput = document.getElementById('calcGst');
+
+            const rawWeight = weightInput ? weightInput.value.trim() : '';
+            const rawMaking = makingInput ? makingInput.value.trim() : '';
+            const rawGst = gstInput ? gstInput.value.trim() : '';
+
+            const weight = parseStrictNumber(rawWeight);
+            const makingVal = parseStrictNumber(rawMaking);
+            const gstPercent = parseStrictNumber(rawGst);
+
+            let inputError = null;
+            if (rawWeight === '' || isNaN(weight) || !isFinite(weight) || weight <= 0) {
+                inputError = 'Please enter a valid positive weight in grams.';
+            } else if (weight > 100000) {
+                inputError = 'Weight exceeds maximum calculation limit (100,000g).';
+            } else if (rawMaking === '' || isNaN(makingVal) || !isFinite(makingVal) || makingVal < 0) {
+                inputError = 'Making charges cannot be negative or invalid.';
+            } else if (makingType === 'percent' && makingVal > 100) {
+                inputError = 'Making charge percentage cannot exceed 100%.';
+            } else if (makingType === 'fixed' && makingVal > 100000) {
+                inputError = 'Fixed making charges exceed maximum limit.';
+            } else if (rawGst === '' || isNaN(gstPercent) || !isFinite(gstPercent) || gstPercent < 0) {
+                inputError = 'GST rate cannot be negative or invalid.';
+            } else if (gstPercent > 100) {
+                inputError = 'GST rate cannot exceed 100%.';
+            }
+
+            if (inputError) {
+                if (errBanner) {
+                    errBanner.classList.remove('hidden');
+                    if (errText) errText.textContent = inputError;
+                }
+                resetCalculatorSummary(formatINR(ratePerGram));
+                return;
+            }
+
+            if (errBanner) errBanner.classList.add('hidden');
+
+            const baseMetalPrice = Math.round(weight * ratePerGram * 100) / 100;
+
+            let makingAmount = 0;
+            if (makingType === 'percent') {
+                makingAmount = Math.round(baseMetalPrice * (makingVal / 100) * 100) / 100;
+                document.getElementById('summaryMakingType').textContent = `${makingVal}%`;
+            } else {
+                makingAmount = Math.round(weight * makingVal * 100) / 100;
+                document.getElementById('summaryMakingType').textContent = `₹${makingVal}/g`;
+            }
+
+            const subtotal = Math.round((baseMetalPrice + makingAmount) * 100) / 100;
+            const gstAmount = Math.round(subtotal * (gstPercent / 100) * 100) / 100;
+            const grandTotal = Math.round((subtotal + gstAmount) * 100) / 100;
+
+            // Update UI Summary Elements
+            document.getElementById('summaryRatePerGram').textContent = formatINR(ratePerGram);
+            document.getElementById('summaryWeight').textContent = weight;
+            document.getElementById('summaryBasePrice').textContent = formatINR(baseMetalPrice);
+            document.getElementById('summaryMakingAmount').textContent = formatINR(makingAmount);
+            document.getElementById('summarySubtotal').textContent = formatINR(subtotal);
+            document.getElementById('summaryGstPercent').textContent = gstPercent;
+            document.getElementById('summaryGstAmount').textContent = formatINR(gstAmount);
+            document.getElementById('summaryGrandTotal').textContent = formatINR(grandTotal);
+        }
+
+        // Market Trends Controls & Real Historical Chart
+        let selectedTrendsSource = 'domestic'; // 'domestic' | 'spot'
+        let selectedTrendsMetal = 'gold';      // 'gold' | 'silver'
+        let selectedTrendsPurity = '24K';      // '24K' | '22K' | '18K'
+        let selectedTrendsRange = '30d';       // '7d' | '30d' | '90d' | 'all'
+        let trendsFetchController = null;
+
+        function setTrendsSource(source) {
+            selectedTrendsSource = source;
+            const domBtn = document.getElementById('trendsSourceDomestic');
+            const spotBtn = document.getElementById('trendsSourceSpot');
+            const badge = document.getElementById('trendsSourceBadge');
+
+            if (source === 'domestic') {
+                domBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200 bg-surface-elevated text-champagne border border-champagne/40 shadow-sm';
+                spotBtn.className = 'px-4 py-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent';
+                if (badge) {
+                    badge.textContent = 'Indian Domestic (IBJA)';
+                    badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-champagne/15 text-champagne border border-champagne/30 transition-colors duration-200';
+                }
+            } else {
+                spotBtn.className = 'px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-200 bg-surface-elevated text-silver border border-silver/40 shadow-sm';
+                domBtn.className = 'px-4 py-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent';
+                if (badge) {
+                    badge.textContent = 'International Spot';
+                    badge.className = 'text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-silver/15 text-silver border border-silver/30 transition-colors duration-200';
+                }
+            }
+            loadHistoricalChart();
+        }
+
+        function setTrendsMetal(metal) {
+            selectedTrendsMetal = metal;
+            const goldBtn = document.getElementById('trendsMetalGold');
+            const silverBtn = document.getElementById('trendsMetalSilver');
+            const purityWrapper = document.getElementById('trendsPurityWrapper');
+
+            if (metal === 'gold') {
+                goldBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-surface-elevated text-champagne border border-champagne/30 transition-all duration-200';
+                silverBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent';
+                if (purityWrapper) purityWrapper.classList.remove('hidden');
+            } else {
+                silverBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-surface-elevated text-silver border border-silver/30 transition-all duration-200';
+                goldBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent';
+                if (purityWrapper) purityWrapper.classList.add('hidden');
+            }
+            loadHistoricalChart();
+        }
+
+        function setTrendsPurity(purity) {
+            selectedTrendsPurity = purity;
+            ['24K', '22K', '18K'].forEach(p => {
+                const btn = document.getElementById(`trendsPurity${p}`);
+                if (!btn) return;
+                btn.className = p === purity
+                    ? 'px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-champagne text-surface-base transition-all duration-200'
+                    : 'px-3 py-1.5 rounded-lg text-[11px] font-medium text-content-secondary hover:text-content-primary transition-all duration-200';
+            });
+            loadHistoricalChart();
+        }
+
+        function setTrendsRange(range) {
+            selectedTrendsRange = range;
+            ['7d', '30d', '90d', 'all'].forEach(r => {
+                const btn = document.getElementById(`trendsRange${r}`);
+                if (!btn) return;
+                btn.className = r === range
+                    ? 'px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-surface-elevated text-champagne border border-champagne/30 transition-all duration-200'
+                    : 'px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-content-secondary hover:text-content-primary transition-all duration-200 border border-transparent';
+            });
+            loadHistoricalChart();
+        }
+
+        function formatTrendDateLabel(snap, source) {
+            if (source === 'domestic') {
+                const datePart = snap.date || (snap.timestamp ? String(snap.timestamp).slice(0, 10) : '');
+                const sess = snap.session ? ` (${snap.session})` : '';
+                return `${datePart}${sess}`;
+            }
+            const d = new Date(snap.timestamp);
+            return d.toLocaleDateString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+        }
+
+        function formatFullTrendDate(snap) {
+            const raw = snap && (snap.date || snap.timestamp);
+            if (!raw) return '';
+            const d = new Date(raw);
+            if (!isNaN(d.getTime())) {
+                return d.toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+            }
+            return snap.date || String(raw);
+        }
+
+        async function loadHistoricalChart() {
+            const metalParam = selectedTrendsMetal === 'gold' ? 'gold' : 'silver';
+            const purityParam = selectedTrendsMetal === 'gold'
+                ? selectedTrendsPurity
+                : (selectedTrendsSource === 'domestic' ? '999' : 'Standard');
+            const compareEl = document.getElementById('trendsCompareToggle');
+            const compareEnabled = Boolean(compareEl && compareEl.checked);
+
+            const url = `/api/history?source=${encodeURIComponent(selectedTrendsSource)}&metal=${encodeURIComponent(metalParam)}&purity=${encodeURIComponent(purityParam)}&range=${encodeURIComponent(selectedTrendsRange)}${compareEnabled ? '&compare=1' : ''}`;
+
+            const chartWrapper = document.getElementById('chartWrapper');
+            const emptyState = document.getElementById('chartInsufficientData');
+            const loadingState = document.getElementById('trendsLoadingState');
+            const errorState = document.getElementById('trendsErrorState');
+            const errorMsgEl = document.getElementById('trendsErrorMessage');
+
+            if (trendsFetchController) {
+                trendsFetchController.abort();
+            }
+            trendsFetchController = new AbortController();
+
+            if (errorState) errorState.classList.add('hidden');
+            if (loadingState) loadingState.classList.remove('hidden');
+
+            try {
+                const res = await fetch(url, { signal: trendsFetchController.signal });
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    throw new Error(json.error || `Server responded with ${res.status}`);
+                }
+
+                const data = json.data;
+                const emptyMsg = document.getElementById('chartEmptyMessage');
+                const sessionMeta = document.getElementById('trendsSessionMeta');
+                const compBox = document.getElementById('trendsComparisonBox');
+                const compDiff = document.getElementById('trendsComparisonDiff');
+                const compNote = document.getElementById('trendsComparisonNote');
+
+                document.getElementById('chartStoredCount').textContent = data.count;
+
+                if (sessionMeta) {
+                    if (selectedTrendsSource === 'domestic' && data.latest_session) {
+                        const sessText = data.latest_session.session ? ` ${data.latest_session.session}` : '';
+                        sessionMeta.textContent = `Latest IBJA: ${data.latest_session.date}${sessText}`;
+                    } else {
+                        sessionMeta.textContent = 'Zero artificial data';
+                    }
+                }
+
+                // Comparison mode handling (only when overlapping calendar dates exist)
+                if (compareEnabled && data.comparison) {
+                    if (compBox) compBox.classList.remove('hidden');
+                    if (data.comparison.available && data.comparison.points.length >= 2) {
+                        const pts = data.comparison.points;
+                        const latestPt = pts[pts.length - 1];
+                        const sign = latestPt.diff_inr >= 0 ? '+' : '-';
+                        if (compDiff) {
+                            compDiff.textContent = `${sign}${formatINR(Math.abs(latestPt.diff_inr))}/g (${latestPt.date})`;
+                        }
+                        if (compNote) {
+                            compNote.textContent = 'IBJA Domestic and International Spot are different benchmarks and are not directly equivalent retail prices.';
+                        }
+                        emptyState.classList.add('hidden');
+                        chartWrapper.classList.remove('hidden');
+                        renderComparisonChart(pts, metalParam, purityParam);
+                        return;
+                    } else {
+                        if (compDiff) compDiff.textContent = 'Unavailable';
+                        if (compNote) {
+                            compNote.textContent = data.comparison.reason || 'Insufficient overlapping dates for reliable benchmark comparison.';
+                        }
+                    }
+                } else if (compBox) {
+                    compBox.classList.add('hidden');
+                }
+
+                if (!data.has_sufficient_data) {
+                    if (chartInstance) {
+                        chartInstance.destroy();
+                        chartInstance = null;
+                    }
+                    chartWrapper.classList.add('hidden');
+                    emptyState.classList.remove('hidden');
+                    if (emptyMsg) {
+                        const srcLabel = selectedTrendsSource === 'domestic' ? 'Indian Domestic (IBJA)' : 'International Spot';
+                        const itemLabel = selectedTrendsMetal === 'gold' ? `Gold ${selectedTrendsPurity}` : (selectedTrendsSource === 'domestic' ? '999 Silver' : 'Silver');
+                        const rangeLabel = selectedTrendsRange === 'all' ? 'all available history' : `the last ${selectedTrendsRange.replace('d', ' days')}`;
+                        emptyMsg.textContent = `Not enough verified ${srcLabel} snapshots for ${itemLabel} in ${rangeLabel}. At least 3 data points are required.`;
+                    }
+                    return;
+                }
+
+                emptyState.classList.add('hidden');
+                chartWrapper.classList.remove('hidden');
+
+                const labels = data.snapshots.map(s => formatTrendDateLabel(s, selectedTrendsSource));
+                const prices = data.snapshots.map(s => s.price_per_gram);
+
+                renderChart(labels, prices, selectedTrendsSource, metalParam, purityParam, data.snapshots);
+            } catch (err) {
+                if (err.name === 'AbortError') return;
+                console.warn('History chart notice:', err);
+                if (chartInstance) {
+                    chartInstance.destroy();
+                    chartInstance = null;
+                }
+                if (chartWrapper) chartWrapper.classList.add('hidden');
+                if (emptyState) emptyState.classList.add('hidden');
+                if (errorState) errorState.classList.remove('hidden');
+                if (errorMsgEl) errorMsgEl.textContent = err.message || 'Could not retrieve historical snapshots.';
+            } finally {
+                if (loadingState) loadingState.classList.add('hidden');
+            }
+        }
+
+        function renderChart(labels, dataPoints, source, metal, purity, snapshots = []) {
+            const ctx = document.getElementById('historyChart').getContext('2d');
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const isDomestic = source === 'domestic';
+            const isGold = metal === 'gold';
+            const strokeColor = isGold
+                ? (isDomestic ? '#D6B46A' : '#C5CAD1')
+                : (isDomestic ? '#D5D9E0' : '#9AA3B0');
+            const fillTop = isGold
+                ? (isDomestic ? 'rgba(214, 180, 106, 0.18)' : 'rgba(197, 202, 209, 0.16)')
+                : (isDomestic ? 'rgba(213, 217, 224, 0.16)' : 'rgba(154, 163, 176, 0.14)');
+            const gradient = ctx.createLinearGradient(0, 0, 0, 380);
+            gradient.addColorStop(0, fillTop);
+            gradient.addColorStop(1, 'rgba(8, 9, 11, 0)');
+
+            const srcLabel = isDomestic ? 'Indian Domestic (IBJA)' : 'International Spot (GoldAPI.dev)';
+            const metalLabel = isGold ? `Gold ${purity}` : (isDomestic ? 'Silver 999' : 'Silver');
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: `${srcLabel} • ${metalLabel} (₹/g)`,
+                        data: dataPoints,
+                        borderColor: strokeColor,
+                        backgroundColor: gradient,
+                        borderWidth: 2,
+                        pointBackgroundColor: strokeColor,
+                        pointBorderColor: '#08090B',
+                        pointBorderWidth: 1.5,
+                        pointRadius: 3.5,
+                        pointHoverRadius: 6,
+                        fill: true,
+                        tension: 0.28
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: reducedMotion ? 0 : 350 },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            align: 'end',
+                            labels: { color: '#999BA3', boxWidth: 8, usePointStyle: true, pointStyle: 'circle', font: { size: 11, family: '"Plus Jakarta Sans"' } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#111317',
+                            titleColor: '#F5F3EE',
+                            bodyColor: strokeColor,
+                            footerColor: '#999BA3',
+                            borderColor: 'rgba(255, 255, 255, 0.12)',
+                            borderWidth: 1,
+                            padding: 12,
+                            displayColors: false,
+                            callbacks: {
+                                title: function(items) {
+                                    if (!items.length) return '';
+                                    const snap = snapshots[items[0].dataIndex];
+                                    const fullDate = formatFullTrendDate(snap) || items[0].label;
+                                    return snap && snap.session ? `${fullDate} • ${snap.session} Session` : fullDate;
+                                },
+                                label: function(context) {
+                                    return `${srcLabel} • ${metalLabel}: ${formatINR(context.parsed.y)}/g`;
+                                },
+                                footer: function(items) {
+                                    if (!items.length) return '';
+                                    const snap = snapshots[items[0].dataIndex];
+                                    if (snap && snap.timestamp) {
+                                        const t = new Date(snap.timestamp);
+                                        if (!isNaN(t.getTime())) {
+                                            return `Timestamp: ${t.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'medium' })}`;
+                                        }
+                                        return `Timestamp: ${snap.timestamp}`;
+                                    }
+                                    return '';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#666872', maxTicksLimit: 8, maxRotation: 0, font: { size: 10, family: '"Plus Jakarta Sans"' } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#666872',
+                                font: { size: 10, family: '"Plus Jakarta Sans"' },
+                                callback: val => '₹' + val.toLocaleString('en-IN')
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.04)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function renderComparisonChart(points, metal, purity) {
+            const ctx = document.getElementById('historyChart').getContext('2d');
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+
+            const labels = points.map(p => p.domestic_session ? `${p.date} (${p.domestic_session})` : p.date);
+            const domPrices = points.map(p => p.domestic_price);
+            const spotPrices = points.map(p => p.spot_price);
+            const itemLabel = metal === 'gold' ? `Gold ${purity}` : 'Silver';
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            chartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: `Indian Domestic (IBJA) • ${itemLabel} (₹/g)`,
+                            data: domPrices,
+                            borderColor: '#D6B46A',
+                            backgroundColor: 'rgba(214, 180, 106, 0.08)',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#D6B46A',
+                            pointBorderColor: '#08090B',
+                            pointBorderWidth: 1.5,
+                            pointRadius: 3.5,
+                            pointHoverRadius: 6,
+                            tension: 0.28
+                        },
+                        {
+                            label: `International Spot (GoldAPI.dev) • ${itemLabel} (₹/g)`,
+                            data: spotPrices,
+                            borderColor: '#C5CAD1',
+                            backgroundColor: 'rgba(197, 202, 209, 0.06)',
+                            borderWidth: 2,
+                            pointBackgroundColor: '#C5CAD1',
+                            pointBorderColor: '#08090B',
+                            pointBorderWidth: 1.5,
+                            pointRadius: 3.5,
+                            pointHoverRadius: 6,
+                            tension: 0.28
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: { duration: reducedMotion ? 0 : 350 },
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: {
+                            display: true,
+                            align: 'end',
+                            labels: { color: '#999BA3', boxWidth: 8, usePointStyle: true, pointStyle: 'circle', font: { size: 11, family: '"Plus Jakarta Sans"' } }
+                        },
+                        tooltip: {
+                            backgroundColor: '#111317',
+                            titleColor: '#F5F3EE',
+                            bodyColor: '#F5F3EE',
+                            footerColor: '#D6B46A',
+                            borderColor: 'rgba(255, 255, 255, 0.12)',
+                            borderWidth: 1,
+                            padding: 12,
+                            callbacks: {
+                                title: function(items) {
+                                    if (!items.length) return '';
+                                    const pt = points[items[0].dataIndex];
+                                    const fullDate = formatFullTrendDate(pt) || items[0].label;
+                                    return pt && pt.domestic_session ? `${fullDate} • IBJA ${pt.domestic_session} Session` : fullDate;
+                                },
+                                label: function(context) {
+                                    const srcName = context.datasetIndex === 0 ? 'Indian Domestic (IBJA)' : 'International Spot (GoldAPI.dev)';
+                                    return ` ${srcName} • ${itemLabel}: ${formatINR(context.parsed.y)}/g`;
+                                },
+                                footer: function(items) {
+                                    if (!items.length) return '';
+                                    const pt = points[items[0].dataIndex];
+                                    if (!pt || pt.diff_inr === undefined) return '';
+                                    const sign = pt.diff_inr >= 0 ? '+' : '-';
+                                    return `Spread (Domestic − Spot): ${sign}${formatINR(Math.abs(pt.diff_inr))}/g`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#666872', maxTicksLimit: 8, maxRotation: 0, font: { size: 10, family: '"Plus Jakarta Sans"' } },
+                            grid: { display: false }
+                        },
+                        y: {
+                            ticks: {
+                                color: '#666872',
+                                font: { size: 10, family: '"Plus Jakarta Sans"' },
+                                callback: val => '₹' + val.toLocaleString('en-IN')
+                            },
+                            grid: { color: 'rgba(255, 255, 255, 0.04)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function exportTrendsCsv() {
+            const btn = document.getElementById('trendsExportCsvBtn');
+            const btnText = document.getElementById('trendsExportCsvText');
+            const metalParam = selectedTrendsMetal === 'gold' ? 'gold' : 'silver';
+            const purityParam = selectedTrendsMetal === 'gold'
+                ? selectedTrendsPurity
+                : (selectedTrendsSource === 'domestic' ? '999' : 'Standard');
+            const url = `/api/history/export?source=${encodeURIComponent(selectedTrendsSource)}&metal=${encodeURIComponent(metalParam)}&purity=${encodeURIComponent(purityParam)}&range=${encodeURIComponent(selectedTrendsRange)}`;
+
+            if (btn) btn.disabled = true;
+            if (btnText) btnText.textContent = 'Exporting...';
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) {
+                    const errJson = await res.json().catch(() => ({}));
+                    const msg = errJson.error || 'No historical records available to export.';
+                    showToast(msg, res.status === 404 ? 'warning' : 'error');
+                    return;
+                }
+
+                const blob = await res.blob();
+                const disp = res.headers.get('Content-Disposition') || '';
+                const match = disp.match(/filename="([^"]+)"/);
+                const filename = match ? match[1] : `rates-${selectedTrendsSource}-${metalParam}-${selectedTrendsRange}.csv`;
+
+                const link = document.createElement('a');
+                const objectUrl = URL.createObjectURL(blob);
+                link.href = objectUrl;
+                link.download = filename;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(objectUrl);
+            } catch (err) {
+                console.warn('CSV export error:', err);
+                showToast('Unable to export CSV right now. Please try again.', 'error');
+            } finally {
+                if (btn) btn.disabled = false;
+                if (btnText) btnText.textContent = 'Export CSV';
+            }
+        }
+
+        // ==================== PRICE ALERTS LOGIC ====================
+        let selectedAlertMetal = 'gold';
+        let selectedAlertPurity = '24K';
+        let selectedAlertCondition = 'above';
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function setAlertMetal(metal) {
+            selectedAlertMetal = metal;
+            const goldBtn = document.getElementById('alertMetalGold');
+            const silverBtn = document.getElementById('alertMetalSilver');
+            const purityWrapper = document.getElementById('alertPurityWrapper');
+
+            if (metal === 'gold') {
+                goldBtn.className = 'py-2 rounded-lg text-xs font-semibold bg-surface-elevated text-champagne border border-champagne/35 shadow-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+                silverBtn.className = 'py-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary border border-transparent transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-silver/50';
+                purityWrapper.classList.remove('hidden');
+            } else {
+                silverBtn.className = 'py-2 rounded-lg text-xs font-semibold bg-surface-elevated text-silver border border-silver/35 shadow-sm transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-silver/50';
+                goldBtn.className = 'py-2 rounded-lg text-xs font-medium text-content-secondary hover:text-content-primary border border-transparent transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+                purityWrapper.classList.add('hidden');
+            }
+        }
+
+        function setAlertPurity(purity) {
+            selectedAlertPurity = purity;
+            ['24K', '22K', '18K'].forEach(p => {
+                const btn = document.getElementById(`alertPurity${p}`);
+                if (p === purity) {
+                    btn.className = 'py-2 px-2 rounded-lg text-xs font-semibold text-champagne bg-surface-elevated border border-champagne/40 transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+                } else {
+                    btn.className = 'py-2 px-2 rounded-lg text-xs font-medium text-content-secondary bg-surface-raised border border-surface-border hover:border-surface-borderHover transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+                }
+            });
+        }
+
+        function setAlertCondition(cond) {
+            selectedAlertCondition = cond;
+            const aboveBtn = document.getElementById('alertCondAbove');
+            const belowBtn = document.getElementById('alertCondBelow');
+            if (cond === 'above') {
+                aboveBtn.className = 'py-2.5 px-2.5 rounded-xl text-xs font-semibold text-champagne bg-surface-elevated border border-champagne/40 transition-all duration-200 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+                belowBtn.className = 'py-2.5 px-2.5 rounded-xl text-xs font-medium text-content-secondary bg-surface-raised border border-surface-border hover:border-surface-borderHover transition-all duration-200 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+            } else {
+                belowBtn.className = 'py-2.5 px-2.5 rounded-xl text-xs font-semibold text-champagne bg-surface-elevated border border-champagne/40 transition-all duration-200 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+                aboveBtn.className = 'py-2.5 px-2.5 rounded-xl text-xs font-medium text-content-secondary bg-surface-raised border border-surface-border hover:border-surface-borderHover transition-all duration-200 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-champagne/50';
+            }
+        }
+
+        function checkNotificationPermission() {
+            const btnText = document.getElementById('notifPermissionText');
+            if (!('Notification' in window)) {
+                btnText.textContent = 'Notifications Unsupported';
+                document.getElementById('notifPermissionBtn').disabled = true;
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                btnText.textContent = 'Notifications Active';
+            } else if (Notification.permission === 'denied') {
+                btnText.textContent = 'Notifications Blocked';
+            } else {
+                btnText.textContent = 'Enable Notifications';
+            }
+        }
+
+        async function requestNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('Browser notifications are not supported by this browser.', 'warning');
+                return;
+            }
+            try {
+                const perm = await Notification.requestPermission();
+                checkNotificationPermission();
+                if (perm === 'granted') {
+                    showToast('Browser notifications enabled for price alerts.', 'info');
+                } else if (perm === 'denied') {
+                    showToast('Notifications denied. Alerts will still display inside the page.', 'warning');
+                }
+            } catch (e) {
+                console.warn('Notification permission error:', e);
+            }
+        }
+
+        async function fetchAlerts() {
+            try {
+                const res = await fetch('/api/alerts');
+                const json = await res.json();
+                if (!res.ok || !json.success) return;
+
+                const alerts = json.data || [];
+                const active = alerts.filter(a => a.status === 'active');
+                const triggered = alerts.filter(a => a.status === 'triggered');
+
+                document.getElementById('activeAlertsCount').textContent = `${active.length} Active`;
+                document.getElementById('triggeredAlertsCount').textContent = `${triggered.length} Triggered`;
+
+                renderAlertsList('activeAlertsList', active, false);
+                renderAlertsList('triggeredAlertsList', triggered, true);
+            } catch (e) {
+                console.warn('Failed to load alerts:', e);
+            }
+        }
+
+        function renderAlertsList(containerId, list, isTriggered) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            if (list.length === 0) {
+                container.innerHTML = `
+                    <div class="py-6 px-4 rounded-xl bg-surface-raised/40 border border-dashed border-surface-border text-center space-y-1">
+                        <p class="text-xs font-medium text-content-secondary">${isTriggered ? 'No alerts triggered yet' : 'No active alerts set'}</p>
+                        <p class="text-[11px] text-content-tertiary">${isTriggered ? 'Triggered alerts will appear here when a fresh rate crosses your target.' : 'Create a Gold or Silver price target using the form.'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = list.map(a => {
+                const isGold = a.metal.toLowerCase() === 'gold';
+                const title = isGold ? `Gold ${escapeHtml(a.purity)}` : 'Silver';
+                const condLabel = a.condition === 'above' ? 'Rises above &ge;' : 'Falls below &le;';
+                const targetFormatted = formatINR(a.target_price);
+                const accentBorder = isGold ? 'border-champagne/20 hover:border-champagne/40' : 'border-silver/20 hover:border-silver/40';
+
+                let extraInfo = '';
+                if (isTriggered && a.triggered_price != null) {
+                    const dateStr = a.triggered_at ? new Date(a.triggered_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+                    extraInfo = `<div class="text-[11px] text-champagne pt-1 tabular-numbers">Triggered at ${formatINR(a.triggered_price)}/g ${dateStr ? 'on ' + escapeHtml(dateStr) : ''}</div>`;
+                }
+
+                return `
+                    <div class="p-3.5 sm:p-4 rounded-xl bg-surface-raised/90 border ${accentBorder} transition flex items-center justify-between gap-3 text-xs">
+                        <div class="space-y-1 min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-semibold ${isGold ? 'text-champagne' : 'text-silver-light'}">${title}</span>
+                                <span class="text-content-secondary">${condLabel} <span class="font-semibold text-content-primary tabular-numbers">${targetFormatted}/g</span></span>
+                                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full ${isTriggered ? 'bg-amber-400/10 text-amber-300 border border-amber-400/20' : 'bg-emerald-400/10 text-emerald-400 border border-emerald-400/20'}">
+                                    ${isTriggered ? 'Triggered' : 'Active'}
+                                </span>
+                            </div>
+                            ${extraInfo}
+                        </div>
+                        <button type="button" onclick="deleteAlert(${a.id})" aria-label="Delete alert" class="shrink-0 p-2 rounded-lg hover:bg-surface-elevated text-content-tertiary hover:text-rose-400 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400/50" title="Delete Alert">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function createAlert(e) {
+            e.preventDefault();
+            const targetInput = document.getElementById('alertTargetPrice');
+            const formErr = document.getElementById('alertFormError');
+            const targetPrice = parseFloat(targetInput.value);
+
+            if (isNaN(targetPrice) || targetPrice <= 0) {
+                const msg = 'Please enter a valid positive target price in INR per gram.';
+                if (formErr) {
+                    formErr.textContent = msg;
+                    formErr.classList.remove('hidden');
+                }
+                showToast(msg, 'error');
+                return;
+            }
+            if (formErr) formErr.classList.add('hidden');
+
+            const submitBtn = document.getElementById('alertSubmitBtn');
+            submitBtn.disabled = true;
+
+            const payload = {
+                metal: selectedAlertMetal,
+                purity: selectedAlertMetal === 'gold' ? selectedAlertPurity : 'Standard',
+                condition: selectedAlertCondition,
+                target_price: targetPrice
+            };
+
+            try {
+                const res = await fetch('/api/alerts', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    throw new Error(json.error || 'Failed to create alert');
+                }
+
+                showToast('Price alert set successfully!', 'info');
+                targetInput.value = '';
+                fetchAlerts();
+            } catch (err) {
+                showToast(`Error: ${err.message}`, 'error');
+            } finally {
+                submitBtn.disabled = false;
+            }
+        }
+
+        async function deleteAlert(id) {
+            try {
+                const res = await fetch(`/api/alerts/${id}`, { method: 'DELETE' });
+                const json = await res.json();
+                if (!res.ok || !json.success) {
+                    throw new Error(json.error || 'Failed to delete alert');
+                }
+                showToast('Alert deleted', 'info');
+                fetchAlerts();
+            } catch (err) {
+                showToast(`Error: ${err.message}`, 'error');
+            }
+        }
+
+        // Initial Load
+        document.addEventListener('DOMContentLoaded', () => {
+            fetchRates(false);
+            fetchAlerts();
+            checkNotificationPermission();
+            startDomesticPolling();
+        });
+
+        window.addEventListener('beforeunload', () => {
+            if (domesticPollTimer) clearInterval(domesticPollTimer);
+            if (domesticCountdownTimer) clearInterval(domesticCountdownTimer);
+        });
+    </script>
+
+    <!-- AURUM Navigation, Scroll-Spy & Reveal Interactions -->
+    <script>
+        (function () {
+            'use strict';
+
+            const nav = document.getElementById('mainNav');
+            const mobileBtn = document.getElementById('mobileMenuBtn');
+            const mobileMenu = document.getElementById('mobileNavMenu');
+            const navLinks = Array.from(document.querySelectorAll('[data-nav-link]'));
+            const mobileLinks = Array.from(document.querySelectorAll('[data-mobile-nav-link]'));
+
+            if (nav) {
+                const onScroll = () => nav.classList.toggle('nav-scrolled', window.scrollY > 24);
+                onScroll();
+                window.addEventListener('scroll', onScroll, { passive: true });
+            }
+
+            if (mobileBtn && mobileMenu) {
+                mobileBtn.addEventListener('click', () => {
+                    const isOpen = !mobileMenu.classList.contains('hidden');
+                    mobileMenu.classList.toggle('hidden', isOpen);
+                    mobileBtn.setAttribute('aria-expanded', String(!isOpen));
+                });
+                mobileLinks.forEach((link) => {
+                    link.addEventListener('click', () => {
+                        mobileMenu.classList.add('hidden');
+                        mobileBtn.setAttribute('aria-expanded', 'false');
+                    });
+                });
+            }
+
+            // Active navigation state + restrained scroll reveal
+            const revealEls = Array.from(document.querySelectorAll('.aurum-reveal'));
+            const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            if (reducedMotion || !('IntersectionObserver' in window)) {
+                revealEls.forEach((el) => el.classList.add('is-visible'));
+            } else {
+                const revealObs = new IntersectionObserver((entries, obs) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
+                revealEls.forEach((el) => revealObs.observe(el));
+
+                const sectionIds = ['hero', 'domestic', 'spot', 'trends', 'calculator', 'alerts'];
+                const sectionObs = new IntersectionObserver((entries) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        const activeId = entry.target.id === 'spot' ? 'domestic' : entry.target.id;
+                        navLinks.forEach((link) => {
+                            const match = link.getAttribute('data-nav-link') === activeId;
+                            link.classList.toggle('text-content-primary', match);
+                            link.classList.toggle('text-content-secondary', !match);
+                        });
+                    });
+                }, { threshold: 0.25, rootMargin: '-80px 0px -45% 0px' });
+
+                sectionIds.forEach((id) => {
+                    const el = document.getElementById(id);
+                    if (el) sectionObs.observe(el);
+                });
+            }
+        })();
+    </script>
+</body>
+</html>
